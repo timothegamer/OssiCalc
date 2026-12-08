@@ -3,45 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OssiCalc</title>
+<title>OssiCalc Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f3efe6;--card:#faf8f3;--tx:#1d1b17;--mut:#756f63;--bd:#d9d2c2;--ac:#1f5a43;--ok:#1f5a43;--warn:#a85d00;--bad:#a8321f;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1916;--card:#22201c;--tx:#ece7dc;--mut:#9a9385;--bd:#3a362f;--ac:#7fc9a3;--ok:#7fc9a3;--warn:#e0a64f;--bad:#e8806c}}
-:root[data-theme="dark"]{--bg:#1a1916;--card:#22201c;--tx:#ece7dc;--mut:#9a9385;--bd:#3a362f;--ac:#7fc9a3;--ok:#7fc9a3;--warn:#e0a64f;--bad:#e8806c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-.app{max-width:1060px;margin:0 auto;padding:0 20px 64px}
-nav{display:flex;align-items:baseline;gap:24px;padding:24px 0 0;border-bottom:1px solid var(--tx);margin-bottom:30px;overflow-x:auto}
-.logo{font-weight:600;font-size:20px;letter-spacing:-.01em;margin-right:14px}.logo b{font-weight:600;color:var(--ac)}
-nav button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 0 10px;margin-bottom:-1px;font:inherit;color:var(--mut);cursor:pointer;white-space:nowrap}
-nav button.on{color:var(--tx);border-bottom-color:var(--ac);font-weight:500}
-main{max-width:none}
-h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 18px}
-h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px}
-.card{border-top:1px solid var(--bd);padding:20px 0;margin:0}
-.kpis{display:flex;flex-wrap:wrap;margin:0 0 24px;border-top:1px solid var(--tx);border-bottom:1px solid var(--bd)}
-.kpi{flex:1 1 160px;padding:14px 16px 14px 0;margin-right:16px;border-right:1px solid var(--bd)}.kpi:last-child{border-right:0}
-.kpi small{color:var(--mut);font-size:12px}.kpi div{font:500 25px "IBM Plex Mono",ui-monospace,monospace;margin-top:4px;letter-spacing:-.03em}
-.mut{color:var(--mut)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
-th{color:var(--mut);font-weight:500;font-size:12px;border-bottom-color:var(--tx)}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:2px;padding:6px 8px}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
-input[type=number]{width:105px}input[type=date]{width:140px}textarea{width:100%;min-height:90px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
-button.b{font:inherit;color:var(--tx);background:none;border:1px solid var(--tx);border-radius:2px;padding:6px 13px;cursor:pointer}
-button.b:hover{background:var(--card)}button.p{background:var(--tx);color:var(--bg)}button.p:hover{background:var(--tx);opacity:.88}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.row>label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
-.chip{padding:3px 0;margin-right:16px;border-bottom:2px solid transparent;color:var(--mut);cursor:pointer}.chip.on{color:var(--tx);border-bottom-color:var(--ac);font-weight:500}
-.tag{font-size:11px;padding:1px 6px;border:1px solid var(--bd);border-radius:2px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
-.bulk{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--tx);border-radius:2px;padding:10px 12px;margin-bottom:12px}
-.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-.ov .card{background:var(--bg);border:1px solid var(--tx);padding:22px;max-width:440px;width:100%}
-summary{cursor:pointer}a{color:var(--ac);text-underline-offset:2px}
-@media(max-width:640px){.app{padding:0 14px 48px}nav{gap:18px}h1{font-size:23px}.kpi div{font-size:21px}}
+:root{color-scheme:dark;--bg:#0f1117;--panel:#171a23;--panel2:#1d212c;--tx:#f1f3f8;--mut:#9aa3b5;--bd:#2b3140;--ac:#8b7cff;--ok:#54d6a0;--warn:#f5bd61;--bad:#ff7777;--shadow:0 18px 55px #0007}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:1440px;margin:0 auto;padding:0 34px 72px}.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);margin-bottom:34px;gap:20px}.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:750;letter-spacing:-.04em}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#9c8cff,#5d51d8);display:grid;place-items:center;color:white;font-weight:800}.brand b{color:#a99dff}.top-actions{display:flex;align-items:center;gap:10px}.profile-pill{padding:7px 12px;border:1px solid var(--bd);border-radius:999px;color:var(--mut);font-size:12px}
+nav{display:flex;gap:7px;align-items:center;overflow-x:auto;margin:0 0 30px;padding:5px;background:#141720;border:1px solid var(--bd);border-radius:13px;width:max-content;max-width:100%}nav button{background:transparent;border:0;color:var(--mut);padding:9px 15px;border-radius:9px;font-weight:600;white-space:nowrap}nav button.on{background:#29253f;color:#c5bcff}nav button:hover{color:var(--tx)}main{max-width:none}h1{font-size:29px;font-weight:750;letter-spacing:-.045em;margin:0 0 7px}h2{font-size:13px;font-weight:700;color:var(--tx);margin:0 0 14px}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 24px}.page-head p{margin:0;color:var(--mut)}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:15px;padding:20px;margin:0 0 18px;box-shadow:0 3px 14px #0002}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.kpi{background:linear-gradient(145deg,#1c2030,#171a23);border:1px solid var(--bd);border-radius:15px;padding:18px 20px;min-width:0}.kpi small{display:block;color:var(--mut);font-size:12px;font-weight:600}.kpi div{font-size:27px;font-weight:750;letter-spacing:-.04em;margin-top:8px;overflow-wrap:anywhere}.mut{color:var(--mut)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:separate;border-spacing:0}th,td{padding:12px 12px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.07em;background:#1a1e29}tr:last-child td{border-bottom:0}tbody tr:hover td{background:#ffffff06}
+input,select,textarea{color:var(--tx);background:#11141c;border:1px solid #343b4d;border-radius:9px;padding:9px 11px;min-height:38px}input:focus,select:focus,textarea:focus{outline:2px solid #8274ff;outline-offset:1px}input[type=number]{width:110px}input[type=date]{width:145px}textarea{width:100%;min-height:100px;font-family:ui-monospace,monospace;font-size:12px}label{display:flex;flex-direction:column;gap:6px;color:var(--mut);font-size:12px;font-weight:600}
+button.b{font-weight:650;color:var(--tx);background:#202532;border:1px solid #384052;border-radius:9px;padding:9px 14px}button.b:hover{background:#2a3040;border-color:#58617a}button:disabled{opacity:.55;cursor:not-allowed}button.p{background:#7968ef;color:white;border-color:#7968ef}button.p:hover{background:#8879ff}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.row>label{min-width:150px}.chip{padding:7px 13px;border:1px solid var(--bd);border-radius:999px;color:var(--mut);cursor:pointer;font-size:12px;font-weight:650}.chip.on{color:#c7c0ff;background:#282440;border-color:#51477f}.tag{font-size:10px;padding:4px 8px;border:1px solid var(--bd);border-radius:999px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#ffffff08}.bulk{position:sticky;top:8px;z-index:5;background:#242039;border:1px solid #51477f;border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}summary{cursor:pointer;font-weight:700}a{color:#b4aaff;text-underline-offset:3px}.ov{position:fixed;inset:0;background:#05060bd9;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}.ov .card{background:#1a1e29;border:1px solid #41495d;padding:25px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.account-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0}.account-field{background:#141822;border:1px solid var(--bd);border-radius:12px;padding:14px}.account-field label{font-size:12px}.account-field input{width:100%;margin-top:7px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.sync-status{display:flex;align-items:center;gap:12px;background:#171b26;border:1px solid var(--bd);padding:12px 14px;border-radius:12px;margin:16px 0 18px}.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}.sync-dot.loading{background:var(--warn);box-shadow:0 0 0 4px #f5bd6120}.sync-status .mut{min-width:0;overflow-wrap:anywhere}.notice{padding:12px 14px;border-radius:11px;background:#33251b;border:1px solid #72502b;color:#ffd69a;margin:12px 0}.empty{padding:36px 20px;text-align:center;color:var(--mut)}.empty strong{display:block;color:var(--tx);font-size:15px;margin-bottom:5px}
+.video-thumb{width:112px;height:63px;object-fit:cover;border-radius:8px;background:#252b39;border:1px solid #343b4d;display:block}.video-cell{display:flex;align-items:center;gap:12px;min-width:250px;max-width:430px}.video-title{font-weight:650;color:var(--tx);display:block;max-width:270px;overflow:hidden;text-overflow:ellipsis}.video-meta{font-size:11px;color:var(--mut);margin-top:3px}.platform-pill{font-size:11px;color:var(--mut);background:#ffffff08;border:1px solid var(--bd);padding:4px 8px;border-radius:999px}.ov .card h2{text-transform:none;font-size:17px}.ov .card table td{white-space:normal}
+@media(max-width:850px){.app{padding:0 18px 50px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{height:62px;margin-bottom:22px}}@media(max-width:560px){.app{padding:0 12px 40px}.topbar{align-items:center}.profile-pill{display:none}nav{width:100%;gap:2px}nav button{padding:9px 10px;font-size:12px}.page-head{align-items:flex-start;flex-direction:column}h1{font-size:24px}.kpis{gap:9px}.kpi{padding:14px}.kpi div{font-size:21px}.video-thumb{width:84px;height:52px}.video-cell{min-width:210px}.card{padding:15px}}
 </style>
 </head>
 <body>
@@ -50,9 +26,9 @@ summary{cursor:pointer}a{color:var(--ac);text-underline-offset:2px}
 const P={youtube:"YouTube",tiktok:"TikTok",instagram:"Instagram"},K="ossicalc.v1";
 const init=()=>({setup:false,handles:{youtube:"",tiktok:"",instagram:""},ranks:{},videos:[],ref:{by:"",list:[]},credits:[],followers:{},last:""});
 let S;try{S=JSON.parse(localStorage.getItem(K))||init()}catch(e){S=init()}
-S.followers=S.followers||{};
+S.followers=S.followers||{};S.handles=S.handles||{youtube:"",tiktok:"",instagram:""};S.ranks=S.ranks||{};S.videos=Array.isArray(S.videos)?S.videos:[];S.ref=S.ref||{by:"",list:[]};S.ref.list=S.ref.list||[];S.credits=S.credits||[];
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-let ui={view:S.setup?"overview":"setup",plat:"all",sel:new Set(),detail:null,msg:"",armed:false};
+let ui={view:"overview",plat:"all",sel:new Set(),detail:null,msg:"",armed:false,accountsOpen:!S.setup};
 const money=x=>"$"+x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=x=>Math.round(x).toLocaleString("fi-FI");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -105,15 +81,13 @@ function cycles(it){
 const bars=a=>{if(!a.length)return'<p class="mut">Ei dataa vielä.</p>';const m=Math.max(...a.map(x=>x.v))||1,w=600/a.length;
   return`<svg viewBox="0 0 600 170" role="img" style="width:100%">`+a.map((x,i)=>{const h=x.v/m*128;
   return`<rect x="${i*w+4}" y="${140-h}" width="${w-8}" height="${h}" fill="var(--ac)"><title>${esc(x.l)}: ${x.t}</title></rect><text x="${i*w+w/2}" y="160" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(x.l)}</text>`}).join("")+`</svg>`};
+function youtubeThumb(v){if(v.platform!=="youtube")return"";let id=v.xid?String(v.xid).split("|").pop():"";if(!id&&v.url){const m=String(v.url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);id=m?.[1]||""}return id?`https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`:""}
 const vis=()=>S.videos.filter(v=>ui.plat==="all"||v.platform===ui.plat);
 
 const fol=p=>{const k=accts(p).map(a=>S.followers[p+"|"+a]).filter(x=>x!=null);return k.length?num(k.reduce((s,x)=>s+x,0)):"–"};
-const syncBar=()=>`<div class="row"><button class="b p" data-a="sync">Päivitä tiedot</button><span class="mut">${esc(syncMsg||(S.last?"Viimeksi päivitetty "+S.last:"Hakee videot ja katselut tileiltäsi."))}</span></div>`;
+const syncBar=()=>`<div class="sync-status"><span class="sync-dot ${syncing?"loading":""}"></span><span class="mut" style="flex:1">${esc(syncMsg||(S.last?"Viimeksi päivitetty "+S.last:"Tiedot eivät ole vielä päivittyneet."))}</span><button class="b p" data-a="sync" ${syncing?"disabled":""}>${syncing?"Haetaan…":"↻ Päivitä tiedot"}</button></div>`;
 /* ---- Näkymät ---- */
-function setup(){return`<main style="margin:auto;max-width:520px;padding:56px 20px"><div class="logo" style="margin-bottom:28px">Ossi<b>Calc</b></div>
-<div><h1>Mitkä tilit lasketaan?</h1><p class="mut">Useampi tili pilkulla erotettuna. Tämän voi muuttaa myöhemmin asetuksista.</p>
-${Object.keys(P).map(p=>`<div class="row"><label style="width:100%">${P[p]}<input id="h_${p}" placeholder="esim. jofa1,jofa2" value="${esc(S.handles[p])}"></label></div>`).join("")}
-<button class="b p" data-a="start">Tallenna ja jatka</button></div></main>`}
+function setup(){return`<div class="ov" data-a="dismissSetup"><section class="card" data-stop-modal="1"><div class="brand"><span class="brandmark">O</span>Ossi<b>Calc</b> <span class="mut" style="font-size:12px;font-weight:500">· Tilien asetukset</span></div><h1 style="margin-top:22px">Yhdistä sometilit</h1><p class="mut">Lisää käyttäjänimet, joiden videoita haluat seurata. Voit lisätä useita tilejä pilkulla eroteltuna ja muokata niitä myöhemmin.</p><div class="account-grid">${Object.keys(P).map(p=>`<div class="account-field"><label>${P[p]}<input id="h_${p}" placeholder="esim. jofa1, jofa2" value="${esc(S.handles[p])}"></label></div>`).join("")}</div><div class="mut" style="font-size:12px">Käyttäjänimen voi kirjoittaa myös @-merkin kanssa.</div><div class="modal-actions"><button class="b" data-a="dismissSetup">Peruuta</button><button class="b p" data-a="start">Tallenna tilit</button></div></section></div>`}
 function chips(){return`<div class="row">`+["all",...Object.keys(P)].map(p=>`<span class="chip ${ui.plat===p?"on":""}" data-a="plat" data-v="${p}">${p==="all"?"Kaikki":P[p]}</span>`).join("")+`</div>`}
 function overview(){
   const V=vis(),C=V.map(v=>[v,calc(v)]),views=V.reduce((s,v)=>s+v.views,0),rev=C.reduce((s,[,c])=>s+c.earn,0);
@@ -121,7 +95,7 @@ function overview(){
   const wk={};V.forEach(v=>{const d=new Date(v.date+"T00:00:00Z"),k=iso(new Date(d-((d.getUTCDay()+6)%7)*864e5));wk[k]=(wk[k]||0)+v.views});
   const ch=Object.keys(wk).sort().slice(-14).map(k=>({l:fd(k),v:wk[k],t:num(wk[k])+" katselua"}));
   const top=[...C].sort((a,b)=>b[0].views-a[0].views).slice(0,5);
-  return`<h1>Katsaus</h1>${syncBar()}${chips()}<div class="kpis">
+  return`<div class="page-head"><div><h1>Yleiskatsaus</h1><p>Seuraa videoiden tuloksia ja kampanjan kehitystä.</p></div><button class="b" data-a="accounts">Muokkaa tilejä</button></div>${syncBar()}${chips()}<div class="kpis">
 <div class="kpi"><small>Katselut</small><div>${num(views)}</div></div><div class="kpi"><small>Arvioitu revenue</small><div>${money(rev)}</div></div>
 <div class="kpi"><small>Videoita</small><div>${V.length}</div></div><div class="kpi"><small>Seuraava payout${nx?" "+fd(nx.pay):""}</small><div>${nx?money(nx.tot):"–"}</div></div></div>
 <div class="card"><h2>Katselut viikoittain</h2>${bars(ch)}</div>
@@ -131,17 +105,17 @@ ${Object.keys(P).map(p=>{const x=S.videos.filter(v=>v.platform===p);return`<tr><
 }
 function videos(){
   const V=[...vis()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,300),n=ui.sel.size;
-  return`<h1>Videot</h1>${syncBar()}${chips()}
+  return`<div class="page-head"><div><h1>Videot</h1><p>${V.length} videota · valitse video nähdäksesi tarkemmat tiedot.</p></div><button class="b" data-a="accounts">Hallitse tilejä</button></div>${syncBar()}${chips()}
 <details class="card"${S.videos.length?"":" open"}><summary><b>Lisää tai tuo videoita</b></summary><p class="mut">Yksi video per rivi: <code>alusta;pvm;katselut;otsikko;linkki;tili</code> (esim. <code>yt;2026-11-20;12500;Ossi-short;https://…</code>). Hyväksyn myös varmuuskopio-JSONin.</p>
 <textarea id="imp" placeholder="yt;2026-11-20;12500;Otsikko"></textarea><div class="row" style="margin-top:8px"><button class="b p" data-a="import">Tuo</button><button class="b" data-a="export">Vie JSON</button><span class="mut">${esc(ui.msg)}</span></div>
 <hr style="border:0;border-top:1px solid var(--bd)"><div class="row"><label>Alusta<select id="n_p">${Object.keys(P).map(p=>`<option value="${p}">${P[p]}</option>`)}</select></label><label>Pvm<input id="n_d" type="date" value="${today()}"></label><label>Katselut<input id="n_v" type="number" min="0"></label><label>Otsikko<input id="n_t"></label><label>Linkki<input id="n_u"></label><button class="b p" data-a="addv" style="align-self:end">Lisää</button></div></details>
 ${n?`<div class="bulk"><b>${n} valittu</b> · <button class="b" data-a="bulk" data-v="irl">IRL</button> <button class="b" data-a="bulk" data-v="ai">AI</button> <button class="b" data-a="bulk" data-v="off">Ei kampanjassa</button> <button class="b" data-a="bulk" data-v="reset">Palauta</button> <button class="b" data-a="bulk" data-v="del">Poista</button>
 <span style="white-space:nowrap"> · Oma CPM $ <input id="bc" type="number" step="0.01" min="0" style="width:80px"> <button class="b p" data-a="bulk" data-v="cpm">Aseta</button></span></div>`:""}
-<div class="card tw">${V.length?`<table><tr><th><input type="checkbox" data-c="all" ${V.every(v=>ui.sel.has(v.id))?"checked":""}></th><th>Video</th><th>Alusta</th><th>Pvm</th><th>Katselut</th><th>CPM</th><th>Arvio</th><th>Tila</th></tr>
-${V.map(v=>{const c=calc(v),tg=v.off?"Ei kampanjassa":v.cpm!=null?"Oma CPM":v.cat==="ai"?"AI":"IRL";
-return`<tr><td><input type="checkbox" data-c="sel" data-id="${v.id}" ${ui.sel.has(v.id)?"checked":""}></td><td><a href="#" data-a="detail" data-id="${v.id}">${esc((v.title||"(nimetön)").slice(0,40))}</a></td><td>${P[v.platform]}</td>
+<div class="card tw">${V.length?`<table><thead><tr><th><input type="checkbox" data-c="all" ${V.every(v=>ui.sel.has(v.id))?"checked":""}></th><th>Sisältö</th><th>Alusta</th><th>Julkaistu</th><th>Katselut</th><th>CPM</th><th>Arvio</th><th>Tila</th></tr></thead><tbody>
+${V.map(v=>{const c=calc(v),tg=v.off?"Ei kampanjassa":v.cpm!=null?"Oma CPM":v.cat==="ai"?"AI":"IRL",thumb=v.thumbnail||v.thumb||youtubeThumb(v);
+return`<tr><td><input type="checkbox" data-c="sel" data-id="${v.id}" ${ui.sel.has(v.id)?"checked":""}></td><td><div class="video-cell"><img class="video-thumb" src="${esc(thumb||"")}" alt="" loading="lazy" onerror="this.removeAttribute('src');this.style.opacity=.15"><div><a class="video-title" href="#" data-a="detail" data-id="${v.id}">${esc((v.title||"(nimetön)").slice(0,72))}</a><div class="video-meta">${esc(v.acct||"Tiliä ei määritetty")}</div></div></div></td><td><span class="platform-pill">${P[v.platform]||v.platform}</span></td>
 <td><input type="date" data-c="date" data-id="${v.id}" value="${v.date}"></td><td><input type="number" min="0" data-c="views" data-id="${v.id}" value="${v.views}"></td>
-<td>${c.cpm?"$"+c.cpm.toFixed(2):"–"}</td><td>${money(c.earn)}</td><td><span class="tag">${tg}</span> ${c.reason?`<span class="warn">${esc(c.reason)}</span>`:""}</td></tr>`}).join("")}</table>`:'<p class="mut">Ei videoita.</p>'}</div>`;
+<td>${c.cpm?"$"+c.cpm.toFixed(2):"–"}</td><td><b>${money(c.earn)}</b></td><td><span class="tag">${tg}</span> ${c.reason?`<span class="warn">${esc(c.reason)}</span>`:""}</td></tr>`}).join("")}</tbody></table>`:'<div class="empty"><strong>Videoita ei vielä ole</strong>Lisää sometilit ja paina Päivitä tiedot tai tuo videotiedot manuaalisesti.</div>'}</div>`;
 }
 function payouts(){
   const cy=cycles(items()),past=cy.filter(c=>!c.up&&c.ok).reduce((s,c)=>s+c.tot,0),nx=cy.find(c=>c.up);
@@ -175,42 +149,41 @@ function settings(){
 }
 function detail(){
   const v=S.videos.find(x=>x.id===ui.detail);if(!v)return"";const c=calc(v);
-  return`<div class="ov" data-a="close"><div class="card" onclick="event.stopPropagation()"><h2>${esc(v.title||"(nimetön)")}</h2><table>
+  return`<div class="ov" data-a="close"><div class="card" data-stop-modal="1"><h2>${esc(v.title||"(nimetön)")}</h2><table>
 <tr><td class="mut">Alusta / tili</td><td>${P[v.platform]} · ${esc(v.acct||"–")}</td></tr><tr><td class="mut">Julkaistu</td><td>${v.date}</td></tr><tr><td class="mut">Katselut</td><td>${num(v.views)}</td></tr>
 <tr><td class="mut">Luokka</td><td>${v.off?"Ei kampanjassa":v.cpm!=null?"Oma CPM":v.cat==="ai"?"AI":"IRL"}</td></tr><tr><td class="mut">CPM</td><td>${c.cpm?"$"+c.cpm.toFixed(2)+" ("+esc(c.note)+")":"–"}</td></tr>
 <tr><td class="mut">Minimi</td><td>${c.min?num(c.min)+" katselua":"–"}</td></tr><tr><td class="mut">Enimmäis</td><td>$5 000 / video</td></tr><tr><td class="mut">Arvio</td><td><b>${money(c.earn)}</b> ${c.reason?`<span class="warn">${esc(c.reason)}</span>`:""}</td></tr></table>
 ${v.url?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Avaa video</a></p>`:""}<button class="b" data-a="close">Sulje</button></div></div>`;
 }
 function render(){
-  if(ui.view==="setup"){$("app").innerHTML=setup();return}
-  const N=[["overview","Katsaus"],["videos","Videot"],["payouts","Payoutit"],["refs","Referralit & creditit"],["settings","Asetukset"]];
-  const f={overview,videos,payouts,refs,settings}[ui.view];
-  $("app").innerHTML=`<div class="app"><nav><div class="logo">Ossi<b>Calc</b></div>${N.map(([k,l])=>`<button class="${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${l}</button>`).join("")}</nav><main>${f()}</main></div>`+detail();
+  const N=[["overview","Yleiskatsaus"],["videos","Videot"],["payouts","Payoutit"],["refs","Referralit & creditit"],["settings","Asetukset"]];
+  const f={overview,videos,payouts,refs,settings}[ui.view]||overview;
+  $("app").innerHTML=`<div class="app"><header class="topbar"><div class="brand"><span class="brandmark">O</span>Ossi<b>Calc</b><span class="mut" style="font-size:11px;font-weight:600;letter-spacing:.04em">STUDIO</span></div><div class="top-actions"><span class="profile-pill">${Object.values(P).reduce((n,p)=>n+accts(Object.keys(P).find(k=>P[k]===p)).length,0)} tiliä seurannassa</span><button class="b" data-a="accounts">⚙ Tilit</button></div></header><nav>${N.map(([k,l])=>`<button class="${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${l}</button>`).join("")}</nav><main>${f()}</main></div>`+detail()+(ui.accountsOpen?setup():"");
 }
 
 /* ---- Automaattinen haku (vaatii server.py) ---- */
 let syncMsg="",syncing=false,serverOk=false;
 function merge(p,a,d){
   (d.videos||[]).forEach(x=>{const xid=p+"|"+x.id,v=S.videos.find(q=>q.xid===xid);
-    if(v){v.views=x.views;v.dur=x.duration;if(x.title)v.title=x.title}
-    else S.videos.push({id:uid(),xid,platform:p,date:x.date,views:x.views,title:x.title,url:x.url,acct:a,dur:x.duration,cat:"irl",cpm:null,off:false})});
+    if(v){v.views=x.views;v.dur=x.duration;if(x.title)v.title=x.title;if(x.thumbnail)v.thumbnail=x.thumbnail}
+    else S.videos.push({id:uid(),xid,platform:p,date:x.date,views:x.views,title:x.title,url:x.url,thumbnail:x.thumbnail||"",acct:a,dur:x.duration,cat:"irl",cpm:null,off:false})});
   if(d.followers!=null)S.followers[p+"|"+a]=d.followers;
 }
 async function syncAll(){
   if(syncing)return;const jobs=[];
   Object.keys(P).forEach(p=>accts(p).forEach(a=>jobs.push([p,a])));
-  if(!jobs.length){syncMsg="Lisää ensin sometilit Asetuksissa.";render();return}
+  if(!jobs.length){syncMsg="Lisää ensin vähintään yksi sometili Tilit-painikkeesta.";ui.accountsOpen=true;render();return}
   syncing=true;const errs=[];let n=0;
   for(const [p,a] of jobs){
     syncMsg=`Haetaan ${P[p]} ${a}… (${++n}/${jobs.length}) – ensimmäinen haku voi kestää minuutin tai pari`;render();
     try{
-      const r=await fetch(`/api/videos?platform=${p}&handle=${encodeURIComponent(a)}`),d=await r.json().catch(()=>({}));
+      const r=await fetch(`/api/videos?platform=${p}&handle=${encodeURIComponent(a)}`,{headers:{Accept:"application/json"}}),d=await r.json().catch(()=>({error:"Palvelin palautti virheellisen vastauksen."}));
       if(!r.ok)throw new Error(d.error||"HTTP "+r.status);
       merge(p,a,d);save();(d.warnings||[]).forEach(w=>errs.push(`${P[p]} ${a}: ${w}`));
-    }catch(e){errs.push(`${P[p]} ${a}: ${e.message==="Failed to fetch"?"palvelinta ei löydy – käynnistä server.py ja avaa sivu sen kautta":e.message}`)}
+    }catch(e){errs.push(`${P[p]} ${a}: ${e.message==="Failed to fetch"?"Yhteys palvelimeen epäonnistui. Tarkista palvelimen tila ja yritä uudelleen.":(e.message||"Tuntematon virhe")}`)}
   }
   S.last=new Date().toLocaleString("fi-FI");save();syncing=false;
-  syncMsg=errs.length?"Huom: "+errs.join(" · "):"Päivitetty "+S.last;render();
+  syncMsg=errs.length?"Osa hauista epäonnistui: "+errs.join(" · "):"Kaikki tilit päivitetty · "+S.last;render();
 }
 /* ---- Toiminnot ---- */
 function addV(o){
@@ -227,9 +200,10 @@ function doImport(t){
   return`Tuotu ${ok} videota`+(bad?`, ${bad} riviä ohitettu (tarkista muoto)`:"")+".";
 }
 const A={
-  start(){Object.keys(P).forEach(p=>S.handles[p]=$("h_"+p).value.trim());S.setup=true;ui.view="overview"},
+  start(){Object.keys(P).forEach(p=>S.handles[p]=$("h_"+p).value.trim());S.setup=true;ui.accountsOpen=false;if(Object.keys(P).some(p=>accts(p).length))syncAll();},
+  accounts(){ui.accountsOpen=true},dismissSetup(){ui.accountsOpen=false},
   sync(){syncAll();return"keep"},
-  nav(e){ui.view=e.dataset.v;ui.armed=false},plat(e){ui.plat=e.dataset.v},detail(e){ui.detail=e.dataset.id},close(){ui.detail=null},
+  nav(e){ui.view=e.dataset.v;ui.armed=false;ui.detail=null},plat(e){ui.plat=e.dataset.v},detail(e){ui.detail=e.dataset.id},close(){ui.detail=null},
   addv(){const ok=addV({platform:$("n_p").value,date:$("n_d").value,views:$("n_v").value,title:$("n_t").value,url:$("n_u").value});ui.msg=ok?"Lisätty.":"Tarkista päivä ja katselut."},
   import(){ui.msg=doImport($("imp").value)},
   export(){ui.msg="";render();$("imp").value=JSON.stringify(S,null,1);ui.msg="Kopioi JSON talteen.";return"keep"},
@@ -243,10 +217,10 @@ const A={
   delref(e){S.ref.list.splice(+e.dataset.i,1)},
   addcr(){const l=$("c_l").value.trim();if(!l)return;S.credits.push({label:l,views:+$("c_v").value||0,date:$("c_d").value||today()})},
   delcr(e){S.credits.splice(+e.dataset.i,1)},
-  reset(){if(!ui.armed){ui.armed=true;return}S=init();ui={view:"setup",plat:"all",sel:new Set(),detail:null,msg:"",armed:false}}
+  reset(){if(!ui.armed){ui.armed=true;return}S=init();ui={view:"overview",plat:"all",sel:new Set(),detail:null,msg:"",armed:false,accountsOpen:true}}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||!A[t.dataset.a])return;if(t.tagName==="A")e.preventDefault();
-  if(t.classList.contains("ov")&&e.target!==t)return;
+  if(e.target.closest("[data-stop-modal]"))return;
   if(A[t.dataset.a](t)==="keep"){save();return}save();render()});
 document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)return;const v=S.videos.find(x=>x.id===t.dataset.id);
   if(c==="sel"){t.checked?ui.sel.add(t.dataset.id):ui.sel.delete(t.dataset.id)}

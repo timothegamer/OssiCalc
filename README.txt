@@ -1,32 +1,35 @@
-OSSICALC – VERCEL-VALMIS RAKENNE
+OSSICALC STUDIO – VERCEL-VALMIS PAKETTI
 
-1. Pura ZIP kokonaan omaan kansioon.
-2. Tuo KAIKKI kansion tiedostot GitHub-repositorioon (projektin juureen), tai lataa kansio Verceliin GitHubin kautta.
-3. Vercelissä Framework Preset: Other. Root Directory: projektin juuri.
+Sisältö
+- index.html: uusi Studio-tyylinen käyttöliittymä Verceliin
+- ossicalc.html: sama käyttöliittymä paikallisen server.py-palvelimen käyttöön
+- api/: Vercelin /api/ping ja /api/videos -funktiot
+- ossicalc_backend.py: videohakujen taustakoodi (thumbnail-tuki mukana)
+- server.py: paikallinen kehityspalvelin (thumbnail-tuki mukana)
+- requirements.txt, .python-version ja vercel.json
+
+Käyttö Vercelissä
+1. Pura ZIP.
+2. Lataa kaikki puretun kansion tiedostot GitHub-repositorion juureen.
+3. Tuo repositorio Verceliin. Framework Preset: Other, Root Directory: projektin juuri.
 4. Deploy.
-5. Avaa sivusto. Käyttöliittymä ja /api/ping sekä /api/videos ovat samassa domainissa.
+5. Aseta Vercelin Environment Variables -kohtaan Instagramia varten IG_USERNAME ja IG_SESSIONID.
 
-TIEDOSTORAKENNE
-- index.html: alkuperäinen käyttöliittymä (ei muutettu)
-- api/videos.py: Vercel Function videohakua varten
-- api/ping.py: Vercel Function yhteystestiä varten
-- ossicalc_backend.py: YouTube/TikTok/Instagram-hakulogiikka
-- requirements.txt: Python-riippuvuudet
-- .python-version: Vercelin Python 3.14
-- vercel.json: Vercelin asetukset
+Käyttö paikallisesti
+1. Asenna riippuvuudet: pip install -r requirements.txt
+2. Käynnistä: python server.py
+3. Avaa http://127.0.0.1:8000
 
-HUOMIOITA
-- Vercel ei käynnistä vanhaa server.py-tiedostoa serve_forever()-palvelimena. API-reitit ovat nyt api/-kansion funktioita.
-- Vercelin ympäristömuuttujat asetetaan Project Settings > Environment Variables -kohdassa.
-  Instagramia varten aseta IG_USERNAME ja IG_SESSIONID. YouTube/TikTok-cookiet voi
-  tarvittaessa asettaa COOKIES_FILE-muuttujalla, mutta cookie-tiedoston täytyy myös
-  olla mukana deploymentissa ja polun täytyy vastata tiedoston sijaintia.
-- Paikallinen cache.json ei ole Vercelissä pysyvä. Funktio käyttää siellä /tmp-kansiota,
-  joka on vain väliaikainen ja voi tyhjentyä instanssin vaihtuessa. Selain tallentaa
-  edelleen käyttöliittymän tiedot localStorageen kuten ennenkin.
-- Vercelin funktioilla on suoritusaikarajat. Suurten tilien ensimmäinen haku voi
-  kestää liian kauan, koska yt-dlp hakee jokaisen videon tarkat tiedot. Jos haku
-  aikakatkaistaan, kannattaa siirtää tämä taustahaku jatkuvasti käynnissä olevaan
-  palveluun (esim. Render/Railway) tai tehdä erillinen jonopohjainen haku.
+Muutokset tässä versiossa
+- Uusi tumma Creator Studio / YouTube Studio -henkinen ulkoasu.
+- Sometilien valinta avautuu popup-ikkunassa, ei erillisenä sivuna.
+- Videolistalla näytetään pikkukuvat. YouTube-kuvat muodostetaan video-ID:stä; backend palauttaa lisäksi alustan thumbnail-URL:n silloin kun se on saatavilla.
+- Selkeämmät synkronoinnin tilaviestit ja käyttäjäystävällisemmät virheilmoitukset.
+- Korjattu tilien popupin ja tietojen tyhjennyksen näkymälogiikka.
+- Vanha CPM-, payout-, referral-, credit-, tuonti- ja vientilogiikka säilytetty.
 
-Paikallista käyttöä varten alkuperäinen server.py voi edelleen olla käytössä.
+Huomioitavaa
+- Sometilien ja videoiden tiedot tallentuvat selaimen localStorageen. Tiedot ovat selainkohtaisia; käytä Videot → Vie JSON varmuuskopiointiin.
+- Vercelin /tmp-välimuisti on väliaikainen. Se ei ole pysyvä tietokanta.
+- Suurten tilien ensimmäinen haku voi kestää pitkään ja ylittää serverless-funktion aikarajan. Jos näin käy, videohaku kannattaa siirtää aina päällä olevalle taustapalvelimelle (esim. Render/Railway).
+- YouTube-thumbnailin haku käyttää YouTuben i.ytimg.com-kuvapalvelua. TikTokin ja Instagramin pikkukuvat näkyvät, kun hakupalvelu palauttaa thumbnail-URL:n.

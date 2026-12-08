@@ -40,15 +40,24 @@ def explain(e) -> str:
     if any(x in t for x in ("404", "does not exist", "not found", "unavailable")):
         return "tiliä ei löytynyt – tarkista käyttäjänimi"
     if "429" in t or "too many requests" in t:
-        return "alusta rajoitti pyyntöjä – yritä myöhemmin uudelleen"
+        return "alusta rajoitti pyyntöjä. Odota hetki ja yritä uudelleen"
     if any(x in t for x in ("login", "sign in", "cookie", "401", "403", "private")):
-        return "alusta esti haun (kokeile COOKIES_FILE)"
+        return "alusta vaatii kirjautumisen tai esti haun. Tarkista eväste- tai istuntoasetukset"
+    if any(x in t for x in ("timed out", "timeout", "read operation timed out")):
+        return "yhteys aikakatkaistiin. Yritä uudelleen hetken kuluttua"
+    if any(x in t for x in ("ssl", "certificate verify failed")):
+        return "suojatun yhteyden muodostaminen epäonnistui. Yritä myöhemmin uudelleen"
+    if "no module named" in t or "modulenotfounderror" in t:
+        return "palvelimelta puuttuu tarvittava kirjasto. Tarkista requirements.txt ja tee uusi deploy"
+    if any(x in t for x in ("502", "503", "500", "internal server error")):
+        return "somealusta tai hakupalvelu ei vastannut oikein. Yritä myöhemmin uudelleen"
     return str(e).replace("ERROR:", "").strip()[:150] or "tuntematon virhe"
 
 
-def out(platform, vid, ts, views, title, url, dur):
+def out(platform, vid, ts, views, title, url, dur, thumbnail=None):
     return {"id": vid, "platform": platform, "date": datetime.fromtimestamp(ts, HEL).date().isoformat(),
-            "views": views or 0, "title": title or "", "url": url, "duration": dur}
+            "views": views or 0, "title": title or "", "url": url, "duration": dur,
+            "thumbnail": thumbnail or ""}
 
 
 def fetch_yt(platform, handle):
@@ -81,7 +90,7 @@ def fetch_yt(platform, handle):
         if m and m["ts"] < CUTOFF:
             continue
         if m and e.get("view_count") is not None:
-            videos.append(out(platform, vid, m["ts"], e["view_count"], m["title"], m["url"], m["dur"]))
+            videos.append(out(platform, vid, m["ts"], e["view_count"], m["title"], m["url"], m["dur"], m.get("thumbnail")))
         else:
             todo.append((vid, url, key))
 
@@ -96,8 +105,8 @@ def fetch_yt(platform, handle):
             if not ts:
                 return None
             META[key] = {"ts": ts, "title": i.get("title") or "", "dur": i.get("duration"),
-                         "url": i.get("webpage_url") or url}
-            return out(platform, vid, ts, i.get("view_count"), META[key]["title"], META[key]["url"], META[key]["dur"])
+                         "url": i.get("webpage_url") or url, "thumbnail": i.get("thumbnail") or ""}
+            return out(platform, vid, ts, i.get("view_count"), META[key]["title"], META[key]["url"], META[key]["dur"], META[key]["thumbnail"])
         except Exception:  # noqa
             return None
 
@@ -136,7 +145,7 @@ def fetch_ig(handle):
                 videos.append(out("instagram", p.shortcode, ts,
                                   getattr(p, "video_play_count", None) or p.video_view_count,
                                   (p.caption or "")[:100], f"https://www.instagram.com/reel/{p.shortcode}/",
-                                  p.video_duration))
+                                  p.video_duration, getattr(p, "url_overview", None)))
         return videos, prof.followers, []
     except instaloader.exceptions.InstaloaderException as e:
         raise RuntimeError("Instagram: " + explain(e))
