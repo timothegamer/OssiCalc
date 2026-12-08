@@ -215,15 +215,64 @@ def fetch_youtube_api(handle):
 
 
 def fetch_yt(platform, handle):
-    if platform == "youtube" and YT_API_KEY:
+    """Alkuperäinen OssiCalcin YouTube/TikTok-haku yt-dlp:llä."""
+    base = {"quiet": True, "no_warnings": True, "skip_download": True, "socket_timeout": 30}
+    if COOKIES:
+        base["cookiefile"] = COOKIES
+    urls = ([f"https://www.youtube.com/@{handle}/videos", f"https://www.youtube.com/@{handle}/shorts"]
+            if platform == "youtube" else [f"https://www.tiktok.com/@{handle}"])
+    entries, errs, fol = [], [], None
+    for u in urls:
         try:
-            return fetch_youtube_api(handle)
-        except Exception as api_error:
-            try:
-                return fetch_yt_dlp(platform, handle)
-            except Exception as fallback_error:
-                raise RuntimeError("YouTube API: " + explain(api_error) + " · varahaku: " + explain(fallback_error)) from fallback_error
-    return fetch_yt_dlp(platform, handle)
+            with yt_dlp.YoutubeDL({**base, "extract_flat": True, "playlistend": MAXV}) as y:
+                info = y.extract_info(u, download=False)
+            entries += [e for e in (info or {}).get("entries") or [] if e]
+            if fol is None:
+                fol = (info or {}).get("channel_follower_count")
+        except Exception as e:  # noqa
+            errs.append(e)
+    if not entries:
+        raise RuntimeError(explain(errs[0]) if errs else "tililtä ei löytynyt videoita")
+    videos, todo = [], []
+    for e in entries:
+        vid = str(e.get("id") or "")
+        if not vid:
+            continue
+        key = f"{platform}|{vid}"
+        url = (f"https://www.youtube.com/watch?v={vid}" if platform == "youtube"
+               else e.get("webpage_url") or e.get("url"))
+        m = META.get(key)
+        if m and m["ts"] < CUTOFF:
+            continue
+        if m and e.get("view_count") is not None:
+            thumb = m.get("thumbnail") or e.get("thumbnail") or (f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if platform == "youtube" else "")
+            videos.append(out(platform, vid, m["ts"], e["view_count"], m["title"], m["url"], m["dur"], thumb))
+        else:
+            todo.append((vid, url, key))
+
+    def one(a):
+        vid, url, key = a
+        try:
+            with yt_dlp.YoutubeDL({**base, "noplaylist": True}) as y:
+                i = y.extract_info(url, download=False)
+            ts = i.get("timestamp") or i.get("release_timestamp")
+            if not ts and i.get("upload_date"):
+                ts = int(datetime.strptime(i["upload_date"], "%Y%m%d").replace(tzinfo=HEL).timestamp())
+            if not ts:
+                return None
+            thumb = i.get("thumbnail") or (f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if platform == "youtube" else "")
+            META[key] = {"ts": ts, "title": i.get("title") or "", "dur": i.get("duration"),
+                         "url": i.get("webpage_url") or url, "thumbnail": thumb, "views": i.get("view_count") or 0}
+            return out(platform, vid, ts, i.get("view_count"), META[key]["title"], META[key]["url"], META[key]["dur"], thumb)
+        except Exception:  # noqa
+            return None
+
+    with ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(one, todo))
+    warn = [f"{res.count(None)} videon tietoja ei saatu haettua"] if None in res else []
+    videos += [r for r in res if r]
+    META_FILE.write_text(json.dumps(META, ensure_ascii=False), "utf-8")
+    return [v for v in videos if datetime.fromisoformat(v["date"]).replace(tzinfo=HEL).timestamp() >= CUTOFF], fol, warn
 
 
 def fetch_yt_dlp(platform, handle):
