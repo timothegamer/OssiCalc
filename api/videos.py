@@ -10,10 +10,8 @@ class handler(BaseHTTPRequestHandler):
         query = parse_qs(urlparse(self.path).query)
         platform = query.get("platform", [""])[0]
         handle = query.get("handle", [""])[0]
-
         if platform not in ("youtube", "tiktok", "instagram") or not VALID.fullmatch(handle):
-            return self.send_json(400, {"error": "virheellinen alusta tai käyttäjänimi"})
-
+            return self.send_json(400, {"error": "Virheellinen alusta tai käyttäjänimi."})
         try:
             self.send_json(200, get_videos(platform, handle))
         except RuntimeError as exc:
