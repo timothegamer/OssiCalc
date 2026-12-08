@@ -1,7 +1,7 @@
-OSSICALC STUDIO – VERCEL-VALMIS PAKETTI
+OSSICALC – VERCEL-VALMIS PAKETTI
 
 Sisältö
-- index.html: uusi Studio-tyylinen käyttöliittymä Verceliin
+- index.html: uusi OssiCalc-käyttöliittymä Verceliin
 - ossicalc.html: sama käyttöliittymä paikallisen server.py-palvelimen käyttöön
 - api/: Vercelin /api/ping ja /api/videos -funktiot
 - ossicalc_backend.py: videohakujen taustakoodi (thumbnail-tuki mukana)
@@ -21,7 +21,7 @@ Käyttö paikallisesti
 3. Avaa http://127.0.0.1:8000
 
 Muutokset tässä versiossa
-- Uusi tumma Creator Studio / YouTube Studio -henkinen ulkoasu.
+- Tumma, somehallintapaneelista inspiraationsa saanut ulkoasu. Tuotteen nimi on OssiCalc.
 - Sometilien valinta avautuu popup-ikkunassa, ei erillisenä sivuna.
 - Videolistalla näytetään pikkukuvat. YouTube-kuvat muodostetaan video-ID:stä; backend palauttaa lisäksi alustan thumbnail-URL:n silloin kun se on saatavilla.
 - Selkeämmät synkronoinnin tilaviestit ja käyttäjäystävällisemmät virheilmoitukset.
@@ -33,3 +33,6 @@ Huomioitavaa
 - Vercelin /tmp-välimuisti on väliaikainen. Se ei ole pysyvä tietokanta.
 - Suurten tilien ensimmäinen haku voi kestää pitkään ja ylittää serverless-funktion aikarajan. Jos näin käy, videohaku kannattaa siirtää aina päällä olevalle taustapalvelimelle (esim. Render/Railway).
 - YouTube-thumbnailin haku käyttää YouTuben i.ytimg.com-kuvapalvelua. TikTokin ja Instagramin pikkukuvat näkyvät, kun hakupalvelu palauttaa thumbnail-URL:n.
+
+
+Korjaus: Vercelissä välimuisti kirjoitetaan vain /tmp/ossicalc-cache.json-tiedostoon. Välimuistin tallennuksen epäonnistuminen ei estä videohakua. Paikallinen cache.json pysyy käytössä paikallisessa ajossa.

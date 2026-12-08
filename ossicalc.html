@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OssiCalc Studio</title>
+<title>OssiCalc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -158,7 +158,7 @@ ${v.url?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Avaa video</a
 function render(){
   const N=[["overview","Yleiskatsaus"],["videos","Videot"],["payouts","Payoutit"],["refs","Referralit & creditit"],["settings","Asetukset"]];
   const f={overview,videos,payouts,refs,settings}[ui.view]||overview;
-  $("app").innerHTML=`<div class="app"><header class="topbar"><div class="brand"><span class="brandmark">O</span>Ossi<b>Calc</b><span class="mut" style="font-size:11px;font-weight:600;letter-spacing:.04em">STUDIO</span></div><div class="top-actions"><span class="profile-pill">${Object.values(P).reduce((n,p)=>n+accts(Object.keys(P).find(k=>P[k]===p)).length,0)} tiliä seurannassa</span><button class="b" data-a="accounts">⚙ Tilit</button></div></header><nav>${N.map(([k,l])=>`<button class="${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${l}</button>`).join("")}</nav><main>${f()}</main></div>`+detail()+(ui.accountsOpen?setup():"");
+  $("app").innerHTML=`<div class="app"><header class="topbar"><div class="brand"><span class="brandmark">O</span>Ossi<b>Calc</b></div><div class="top-actions"><span class="profile-pill">${Object.values(P).reduce((n,p)=>n+accts(Object.keys(P).find(k=>P[k]===p)).length,0)} tiliä seurannassa</span><button class="b" data-a="accounts">⚙ Tilit</button></div></header><nav>${N.map(([k,l])=>`<button class="${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${l}</button>`).join("")}</nav><main>${f()}</main></div>`+detail()+(ui.accountsOpen?setup():"");
 }
 
 /* ---- Automaattinen haku (vaatii server.py) ---- */

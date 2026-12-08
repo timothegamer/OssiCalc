@@ -26,11 +26,13 @@ COOKIES = os.getenv("COOKIES_FILE") or None
 IG_USER, IG_SESSION = os.getenv("IG_USERNAME"), os.getenv("IG_SESSIONID")
 VALID = re.compile(r"[A-Za-z0-9._-]{1,60}")
 
-# Vercelissä kirjoitettava väliaikaistiedosto on /tmp; paikallisesti käytetään cache.json-tiedostoa.
-META_FILE = Path("/tmp/ossicalc-cache.json") if os.getenv("VERCEL") else HERE / "cache.json"
+# Vercelin funktioiden projektihakemisto (/var/task) on vain luku -tilassa.
+# Käytä serverless-ympäristössä aina /tmp-kansiota; paikallisesti projektin cache.json-tiedostoa.
+IS_SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME") or os.getenv("NOW_REGION"))
+META_FILE = Path("/tmp/ossicalc-cache.json") if IS_SERVERLESS else HERE / "cache.json"
 try:
     META = json.loads(META_FILE.read_text("utf-8")) if META_FILE.exists() else {}
-except (OSError, json.JSONDecodeError):
+except (OSError, json.JSONDecodeError, TypeError):
     META = {}
 memo, locks = {}, {}
 
@@ -117,7 +119,7 @@ def fetch_yt(platform, handle):
     try:
         META_FILE.write_text(json.dumps(META), "utf-8")
     except OSError:
-        # Serverless-ympäristössä välimuistin tallennus ei saa kaataa videohakua.
+        # Välimuisti on valinnainen; tiedonhaku jatkuu vaikka tallennus ei onnistu.
         pass
     return [v for v in videos if datetime.fromisoformat(v["date"]).replace(tzinfo=HEL).timestamp() >= CUTOFF], fol, warn
 
