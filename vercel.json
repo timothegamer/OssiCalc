@@ -3,6 +3,9 @@
   "functions": {
     "api/videos.py": {
       "maxDuration": 60
+    },
+    "api/meta.js": {
+      "maxDuration": 60
     }
   }
 }
