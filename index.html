@@ -298,13 +298,16 @@ async function syncAll(quiet){
   if(ui.syncing)return;
   const yt=accts("youtube"),other=S.videos.filter(v=>v.platform!=="youtube"&&v.url);
   if(!Object.keys(P).some(p=>accts(p).length)){toast("Lisää ensin sometilit.","warn",["openAcc","Lisää"]);return}
-  if(!yt.length&&!other.length){toast("Ei mitään päivitettävää. TikTok- ja Instagram-videot lisätään linkillä (Lisää video).","warn",["openAdd","Lisää video"]);return}
+  if(!yt.length&&!other.length&&!accts("tiktok").length){toast("Ei mitään päivitettävää. TikTok- ja Instagram-videot lisätään linkillä (Lisää video).","warn",["openAdd","Lisää video"]);return}
   ui.syncing=true;render();let added=0;const errs=[];
   let ping=null;try{ping=await api("/api/ping")}catch(e){}
   if(!ping||!ping.ok){ui.syncing=false;render();toast("Palvelinosaa (/api) ei vastaa. Tarkista Vercelissä, että api-kansio on mukana julkaisussa (Deployment → Functions) ja julkaise uudelleen.","err");return}
   if(!ping.youtubeKey&&yt.length){ui.syncing=false;render();toast("YOUTUBE_API_KEY puuttuu Vercelin asetuksista (Settings → Environment Variables). Lisää se ja julkaise uudelleen.","err");return}
   for(const a of yt){try{added+=merge("youtube",a,await api("/api/youtube?handle="+encodeURIComponent(a)+(quiet?"":"&t="+Date.now())))}catch(e){errs.push(`YouTube @${a}: ${e.message}`)}}
-  let ok=0,fail=0;const q=other.slice(0,40),why=new Set();
+  const got=new Set();
+  for(const a of accts("tiktok")){let d;try{d=await api("/api/tiktok?handle="+encodeURIComponent(a))}catch(e1){try{d=await api("/api/videos?platform=tiktok&handle="+encodeURIComponent(a))}catch(e2){errs.push(`TikTok @${a}: ${e1.message}`);continue}}
+    added+=merge("tiktok",a,d);(d.videos||[]).forEach(x=>got.add("tiktok|"+x.id))}
+  let ok=0,fail=0;const q=other.filter(v=>!got.has(v.xid)).slice(0,40),why=new Set();
   for(let i=0;i<q.length;i++){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views!=null){q[i].views=d.views;ok++}else{fail++;if(d.note)why.add(d.note)}if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++;why.add(e.message)}
     if(q[i].platform==="tiktok"&&i<q.length-1)await new Promise(r=>setTimeout(r,1100))}
   S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});S.lastTs=Date.now();save();ui.syncing=false;render();
