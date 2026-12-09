@@ -1,7 +1,7 @@
 // /api/meta?url=…  → yhden videon tiedot linkistä (YouTube, TikTok, Instagram). TikTok/Instagram: paras yritys.
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 const day = t => new Date(t).toLocaleDateString("sv", { timeZone: "Europe/Helsinki" });
-const page = async (url) => { const r = await fetch(url, { headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(9000) }); return { html: await r.text(), url: r.url, ok: r.ok }; };
+const page = async (url, ms = 9000) => { const r = await fetch(url, { headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(ms) }); return { html: await r.text(), url: r.url, ok: r.ok }; };
 
 async function youtube(u) {
   const key = process.env.YOUTUBE_API_KEY;
@@ -22,7 +22,7 @@ const getJson = async (url) => { try { const r = await fetch(url, { headers: { "
 
 async function tiktok(u) {
   let p = { html: "", url: u.href };
-  try { p = await page(u.href); } catch (e) { /* jatketaan muilla lähteillä */ }
+  try { p = await page(u.href, 4500); } catch (e) { /* jatketaan muilla lähteillä */ }
   const id = tkId(p.url) || tkId(u.href);
   const d = { platform: "tiktok", id: id || null, title: "", thumb: null, views: null, date: null, duration: null, author: null };
   const fill = (o) => { for (const k in o) if (d[k] == null || d[k] === "") d[k] = o[k]; };
@@ -31,19 +31,27 @@ async function tiktok(u) {
     const s = JSON.parse(raw).__DEFAULT_SCOPE__["webapp.video-detail"].itemInfo.itemStruct;
     fill({ id: s.id, title: s.desc, thumb: s.video?.cover, views: s.stats?.playCount, date: s.createTime ? day(s.createTime * 1000) : null, duration: s.video?.duration, author: s.author?.uniqueId });
   } catch (e) { /* TikTok esti */ }
-  if (d.views == null && d.id) { // 2) varalähde (tikwm: max 1 haku/s, joten yritetään uudelleen)
-    const urls = [u.href, p.url, d.author ? `https://www.tiktok.com/@${d.author}/video/${d.id}` : null].filter(Boolean);
+  const pick = (t) => fill({ title: t.title, thumb: t.cover, views: t.play_count, date: t.create_time ? day(t.create_time * 1000) : null, duration: t.duration, author: t.author?.unique_id });
+  let why = "";
+  if (d.views == null && d.id) { // 2) varalähde (tikwm: max 1 haku/s, joten odotetaan ja yritetään uudelleen)
+    const canon = d.author ? `https://www.tiktok.com/@${d.author}/video/${d.id}` : null;
+    const urls = [...new Set([canon, u.href, p.url].filter(Boolean))].slice(0, 2);
     let t = null;
-    for (const x of [...new Set(urls)]) {
-      for (let k = 0; k < 3 && !t; k++) {
-        const j = await getJson("https://www.tikwm.com/api/?url=" + encodeURIComponent(x));
-        if (j?.code === 0 && j.data) t = j.data;
-        else if (/limit|second/i.test(j?.msg || "")) await new Promise(r => setTimeout(r, 1300 + Math.random() * 700));
-        else break;
+    for (const x of urls) {
+      for (let k = 0; k < 4 && !t; k++) {
+        const j = await getJson("https://www.tikwm.com/api/?hd=0&url=" + encodeURIComponent(x));
+        if (j?.code === 0 && j.data?.play_count != null) t = j.data;
+        else if (!j) { why = "tikwm ei vastannut"; await new Promise(r => setTimeout(r, 900)); }
+        else { why = "tikwm: " + (j.msg || "tuntematon virhe"); if (/limit|second|frequen|busy/i.test(j.msg || "")) await new Promise(r => setTimeout(r, 1300 + Math.random() * 700)); else break; }
       }
       if (t) break;
     }
-    if (t) fill({ title: t.title, thumb: t.cover, views: t.play_count, date: t.create_time ? day(t.create_time * 1000) : null, duration: t.duration, author: t.author?.unique_id });
+    if (t) pick(t);
+  }
+  if (d.views == null && d.id) { // 2b) TikTokin oma item-rajapinta (toimii joskus kun sivu ei toimi)
+    const j = await getJson("https://www.tiktok.com/api/item/detail/?itemId=" + d.id);
+    const s2 = j?.itemInfo?.itemStruct;
+    if (s2?.stats?.playCount != null) fill({ title: s2.desc, thumb: s2.video?.cover, views: s2.stats.playCount, date: s2.createTime ? day(s2.createTime * 1000) : null, duration: s2.video?.duration, author: s2.author?.uniqueId });
   }
   if (!d.title || !d.thumb || !d.author) { // 3) oEmbed: otsikko, kuva, tekijä
     const o = await getJson("https://www.tiktok.com/oembed?url=" + encodeURIComponent(p.url));
@@ -52,7 +60,7 @@ async function tiktok(u) {
   if (!d.id) throw Object.assign(new Error("TikTok-linkistä ei löytynyt videon tunnusta. Käytä koko videolinkkiä."), { code: 400 });
   fill({ date: tkDate(d.id) }); // 4) päivä tunnuksesta, toimii aina
   d.url = d.author ? `https://www.tiktok.com/@${d.author}/video/${d.id}` : p.url;
-  if (d.views == null) { d.partial = true; d.note = "TikTok ei antanut katseluja. Kirjoita ne käsin, niin video tulee mukaan laskuun."; }
+  if (d.views == null) { d.partial = true; d.note = "TikTok ei antanut katseluja" + (why ? " (" + why + ")" : "") + ". Kirjoita ne käsin, niin video tulee mukaan laskuun."; }
   return d;
 }
 
