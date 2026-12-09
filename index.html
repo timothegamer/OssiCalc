@@ -161,7 +161,7 @@ function cycles(it){
   for(let i=0;i<200;i++){const s=new Date(Date.UTC(2026,8,14)+i*14*864e5);if(iso(s)>t)break;
     const e=new Date(s.getTime()+14*864e5),pay=new Date(e.getTime()+7*864e5);
     const a=it.filter(x=>x.date>=iso(s)&&x.date<iso(e)).reduce((q,x)=>q+x.amt,0),tot=carry+a,ok=tot>=50;
-    out.push({s:iso(s),e:iso(new Date(e.getTime()-864e5)),pay:iso(pay),a,carry,tot,ok,up:iso(pay)>=t});carry=ok?0:tot}
+    out.push({s:iso(s),e:iso(new Date(e.getTime()-864e5)),pay:iso(pay),a,carry,tot,ok,up:t<iso(new Date(pay.getTime()+7*864e5))});carry=ok?0:tot}
   return out;
 }
 const bars=a=>{if(!a.length)return'<div class="empty">Ei dataa vielä.</div>';const m=Math.max(...a.map(x=>x.v))||1,w=640/a.length;
@@ -171,10 +171,10 @@ const vis=()=>S.videos.filter(v=>ui.plat==="all"||v.platform===ui.plat);
 const sorters={date:(a,b)=>b.date.localeCompare(a.date),views:(a,b)=>b.views-a.views,earn:(a,b)=>calc(b).earn-calc(a).earn};
 const thumb=v=>`<div class="th">${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${v.thumb?"":pi(v.platform)}</div>`;
 const rel=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"juuri nyt":m<60?m+" min sitten":m<1440?Math.round(m/60)+" h sitten":new Date(t).toLocaleDateString("fi-FI")};
-const dd=p=>{const n=Math.round((new Date(p+"T00:00:00Z")-new Date(today()+"T00:00:00Z"))/864e5);return n<=0?"tänään":n===1?"huomenna":n+" pv päästä"};
+const dd=p=>{const n=Math.round((new Date(p+"T00:00:00Z")-new Date(today()+"T00:00:00Z"))/864e5);return n<=0?"menossa tällä viikolla":n===1?"viikko alkaa huomenna":"viikko alkaa "+n+" pv päästä"};
 function insightCard(){
   const L=[],cy=cycles(items()),nx=cy.find(c=>c.up);
-  if(nx)L.push(`Seuraava payout <b>${fd(nx.pay)}</b> (${dd(nx.pay)}): <b>${money(nx.tot)}</b>${nx.ok?"":" – alle $50, siirtyy seuraavaan maksuun"}.`);
+  if(nx)L.push(`Seuraava payout tulee <b>${fd(nx.pay)} alkavalla viikolla</b> (${dd(nx.pay)}): <b>${money(nx.tot)}</b>${nx.ok?"":" – alle $50, siirtyy seuraavaan maksuun"}.`);
   const near=S.videos.filter(v=>{const c=calc(v);return !v.off&&c.min&&!c.reason.indexOf("Alle")&&v.views>=c.min*.7});
   if(near.length)L.push(`<b>${near.length}</b> videota on lähellä katselurajaa (yli 70 %): ${near.slice(0,3).map(v=>esc((v.title||"nimetön").slice(0,28))).join(", ")}${near.length>3?"…":""}.`);
   const zero=S.videos.filter(v=>!v.off&&v.date>="2026-09-16"&&v.views===0).length;
@@ -194,7 +194,7 @@ function overview(){
   const step=(ok,t,a)=>`<div class="row" style="align-items:center;margin-bottom:6px"><span class="${ok?"ok":"mut"}">${ok?"✓":"○"}</span><span style="${ok?"text-decoration:line-through;color:var(--mut)":""}">${t}</span>${ok?"":`<button class="b" data-a="${a[0]}">${a[1]}</button>`}</div>`;
   return`${S.videos.length?"":`<div class="card"><h2>Näin pääset alkuun</h2>${step(Object.keys(P).some(p=>accts(p).length),"Lisää sometilit",["openAcc","Lisää tilit"])}${step(false,"Hae videot YouTubesta tai lisää TikTok- ja Instagram-videot linkillä",["openAdd","Lisää video"])}${step(false,"Merkitse AI-videot ja omat CPM:t Videot-sivulla",["nav","Avaa Videot"])}</div>`}
 ${insightCard()}${chips()}<div class="kpis"><div class="kpi"><small>Katselut</small><div>${num(views)}</div></div><div class="kpi hero"><small>Arvioidut tulot</small><div>${money(rev)}</div><span>${C.filter(([,c])=>c.earn>0).length}/${V.length} videota maksettavaa</span></div>
-<div class="kpi"><small>Seuraava payout${nx?" "+fd(nx.pay):""}</small><div>${nx?money(nx.tot):"–"}</div><span>${nx&&!nx.ok?"alle $50, siirtyy eteenpäin":" "}</span></div><div class="kpi"><small>Seuraajat</small><div>${fol()}</div></div></div>
+<div class="kpi"><small>Seuraava payout${nx?" ("+fd(nx.pay)+" alkava vko)":""}</small><div>${nx?money(nx.tot):"–"}</div><span>${nx&&!nx.ok?"alle $50, siirtyy eteenpäin":" "}</span></div><div class="kpi"><small>Seuraajat</small><div>${fol()}</div></div></div>
 <div class="card"><h2>Kaikki tulot yhdessä (arvio)</h2>${(()=>{const it=items(),t=k=>it.filter(x=>x.k===k).reduce((q,x)=>q+x.amt,0),all=it.reduce((q,x)=>q+x.amt,0);
 return`<div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end"><div><small class="mut">Yhteensä (arvio)</small><div style="font-size:32px;font-weight:500">${money(all)}</div></div>
 <div class="tw" style="flex:1;min-width:240px"><table><tr><td>Videotulot (sis. rank ja logo pakotus)</td><td class="nw">${money(t("v"))}</td></tr><tr><td>Referral-bonukset</td><td class="nw">${money(t("r"))}</td></tr><tr><td>Creditit</td><td class="nw">${money(t("c"))}</td></tr></table></div></div>`})()}</div>
@@ -222,15 +222,15 @@ function vlist(){
   return`<div class="mut sm" style="margin-bottom:8px">${F.length} videota · ${pd.length} maksettavaa · ${money(pd.reduce((q,v)=>q+calc(v).earn,0))}</div>`+table+cards;
 }
 function bulkBar(){const n=ui.sel.size;return n?`<div class="bulk"><b>${n} valittu</b><button class="b" data-a="bulk" data-v="irl">IRL</button><button class="b" data-a="bulk" data-v="ai">AI-sisältö</button><button class="b" data-a="bulk" data-v="logo">Logo pakotus</button><button class="b" data-a="bulk" data-v="nologo">Ei logoa</button><button class="b" data-a="bulk" data-v="off">Ei kampanjassa</button><button class="b" data-a="bulk" data-v="reset">Palauta</button>
-<span style="white-space:nowrap">Oma CPM $ <input id="bc" type="number" step="0.01" min="0" style="width:84px"> <button class="b p" data-a="bulk" data-v="cpm">Aseta</button></span><button class="b" data-a="bulk" data-v="del" style="margin-left:auto;color:var(--bad)">Poista</button><button class="b" data-a="bulk" data-v="clear">Tyhjennä valinta</button></div>`:""}
+<span style="white-space:nowrap">Oma CPM $ <input id="bc" type="number" step="0.01" min="0" style="width:84px"> <button class="b p" data-a="bulk" data-v="cpm">Aseta</button></span><button class="b" data-a="bulk" data-v="clear">Tyhjennä valinta</button></div>`:""}
 function videos(){return`${chips()}<div class="row"><span class="chip ${ui.paid?"on":""}" data-a="paid">Vain maksettavat</span><input id="q" placeholder="Hae videoita" value="${esc(ui.q)}" style="min-width:150px;flex:1"><select data-c="sort"><option value="date" ${ui.sort==="date"?"selected":""}>Uusimmat ensin</option><option value="views" ${ui.sort==="views"?"selected":""}>Katsotuimmat</option><option value="earn" ${ui.sort==="earn"?"selected":""}>Tuottoisimmat</option></select><button class="b" data-a="openAdd" style="margin-left:auto">Lisää video linkillä</button></div>
 <div id="bulk">${bulkBar()}</div><div class="card" id="vlist">${vlist()}</div>`}
 function payouts(){
   const cy=cycles(items()),past=cy.filter(c=>!c.up&&c.ok).reduce((s,c)=>s+c.tot,0),nx=cy.find(c=>c.up);
-  return`<div class="kpis"><div class="kpi"><small>Maksettu aiemmin</small><div>${money(past)}</div></div><div class="kpi"><small>Seuraava payout</small><div>${nx?money(nx.tot):"–"}</div></div><div class="kpi"><small>Maksupäivä</small><div>${nx?fd(nx.pay):"–"}</div><span>${nx?dd(nx.pay):""}</span></div></div>
-<div class="card"><h2>Payoutit sykleittäin</h2>${bars(cy.map(c=>({l:fd(c.pay),v:c.tot,t:money(c.tot),s:"$"+Math.round(c.tot)})))}</div>
-<div class="card tw"><table><tr><th>Payout</th><th>Jakso</th><th>Ansio</th><th>Siirtynyt</th><th>Yhteensä</th><th>Tila</th></tr>${cy.map(c=>`<tr><td>${fd(c.pay)}</td><td>${fd(c.s)}–${fd(c.e)}</td><td>${money(c.a)}</td><td>${money(c.carry)}</td><td><b>${money(c.tot)}</b></td><td>${c.ok?(c.up?'<span class="warn">Tulossa</span>':'<span class="ok">Maksettu</span>'):'<span class="mut">Alle $50, siirtyy</span>'}</td></tr>`).join("")}</table></div>
-<p class="mut">Arvio perustuu videon julkaisupäivään. Payout on jakson loppu + 7 pv. Referralit ja creditit lasketaan niiden päivämäärän mukaan.</p>`;
+  return`<div class="kpis"><div class="kpi"><small>Maksettu aiemmin</small><div>${money(past)}</div></div><div class="kpi"><small>Seuraava payout</small><div>${nx?money(nx.tot):"–"}</div></div><div class="kpi"><small>Maksuviikko</small><div>${nx?fd(nx.pay)+" alkava vko":"–"}</div><span>${nx?dd(nx.pay):""}</span></div></div>
+<div class="card"><h2>Payoutit sykleittäin</h2>${bars(cy.map(c=>({l:"Vko "+fd(c.pay),v:c.tot,t:money(c.tot),s:"$"+Math.round(c.tot)})))}</div>
+<div class="card tw"><table><tr><th>Payout-viikko</th><th>Jakso</th><th>Ansio</th><th>Siirtynyt</th><th>Yhteensä</th><th>Tila</th></tr>${cy.map(c=>`<tr><td>${fd(c.pay)} alkava vko</td><td>${fd(c.s)}–${fd(c.e)}</td><td>${money(c.a)}</td><td>${money(c.carry)}</td><td><b>${money(c.tot)}</b></td><td>${c.ok?(c.up?'<span class="warn">Tulossa</span>':'<span class="ok">Maksettu</span>'):'<span class="mut">Alle $50, siirtyy</span>'}</td></tr>`).join("")}</table></div>
+<p class="mut">Arvio perustuu videon julkaisupäivään. Payout maksetaan jakson päättymistä seuraavalla viikolla, ei tarkkana päivänä. Referralit ja creditit lasketaan niiden päivämäärän mukaan.</p>`;
 }
 function refs(){
   const bv=S.videos.filter(v=>!v.off).sort((x,y)=>y.views-x.views)[0];
@@ -266,7 +266,7 @@ ${Object.keys(P).map(p=>`<div class="row"><label style="width:100%"><span>${pi(p
     return`<div class="ov"><div class="md"><h2>${esc(v.title||"(nimetön)")}</h2><div style="display:flex;gap:14px;margin-bottom:12px"><div class="th" style="width:160px;height:90px">${v.thumb?`<img src="${esc(v.thumb)}" alt="" referrerpolicy="no-referrer">`:esc(P[v.platform][0])}</div><div class="mut">${pi(v.platform)}${P[v.platform]}${v.acct?" · "+esc(v.acct):""}<br>${catTag(v)}${v.url?`<br><a href="${esc(v.url)}" target="_blank" rel="noopener">Avaa video</a>`:""}</div></div>
 <table><tr><td class="mut">CPM</td><td>${c.cpm?"$"+c.cpm.toFixed(2)+" ("+esc(c.note)+")":"–"}</td></tr><tr><td class="mut">Minimi</td><td>${c.min?num(c.min)+" katselua":"–"}</td></tr><tr><td class="mut">Enimmäis</td><td>$5 000 / video</td></tr><tr><td class="mut">Arvio</td><td><b>${money(c.earn)}</b> ${c.reason?`<span class="warn">${esc(c.reason)}</span>`:""}</td></tr></table>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="d_l" ${v.logo?"checked":""}> Logo pakotus (+$0,50 CPM)</label><div class="row" style="margin-top:8px"><label style="width:100%">Otsikko<input id="d_t" value="${esc(v.title)}" style="width:100%"></label></div><div class="row"><label>Julkaisupäivä<input id="d_d" type="date" value="${v.date}"></label><label>Luokka<select id="d_k">${[["irl","IRL"],["ai","AI-sisältö"],["off","Ei kampanjassa"]].map(([k,l])=>`<option value="${k}" ${(cur(v)==="cpm"?v.cat:cur(v))===k?"selected":""}>${l}</option>`).join("")}</select></label><label>Oma CPM $ (tyhjä = ei)<input id="d_c" type="number" step="0.01" min="0" value="${v.cpm??""}"></label></div><div class="row"><label>Katselut<input id="d_v" type="number" min="0" value="${v.views||0}"></label><span class="mut sm">${v.platform==="youtube"?"Päivittyy automaattisesti.":"Päivittyy, kun haku onnistuu."}</span></div>
-<div class="err" id="err">${esc(ui.err)}</div><div class="acts"><button class="b" data-a="delOne" data-id="${v.id}" style="color:var(--bad);margin-right:auto">Poista</button><button class="b" data-a="closeModal">Sulje</button><button class="b p" data-a="saveDetail">Tallenna</button></div></div></div>`}
+<div class="err" id="err">${esc(ui.err)}</div><div class="acts"><button class="b" data-a="closeModal">Sulje</button><button class="b p" data-a="saveDetail">Tallenna</button></div></div></div>`}
   return"";
 }
 function render(){
@@ -348,7 +348,6 @@ const A={
     v.title=$("d_t").value.trim();v.views=Math.max(0,parseInt($("d_v").value,10)||0);v.date=d;v.logo=$("d_l").checked;v.cpm=c===""?null:+c;
     if(k==="off"&&v.cpm==null)v.off=true;else{v.off=false;v.cat=k==="ai"?"ai":"irl"}
     ui.modal=null;toast("Tallennettu.","ok")},
-  delOne(e){ui.undo=JSON.stringify(S.videos);S.videos=S.videos.filter(v=>v.id!==e.dataset.id);ui.sel.delete(e.dataset.id);ui.modal=null;toast("Video poistettu.","",["undo","Kumoa"])},
   undo(){if(ui.undo){S.videos=JSON.parse(ui.undo);ui.undo=null;toast("Palautettu.","ok")}},
   async fetchLink(){const ok=await fillFromLink(true);return"keep"},
   async addVideo(){const u=$("a_u");
@@ -359,8 +358,7 @@ const A={
     ui.modal=null;ui.err="";save();render();toast(u.dataset.views?"Video lisätty.":"Video lisätty. Katselut päivittyvät, kun haku onnistuu (Päivitä tiedot).","ok")},
   sync(){syncAll();return"keep"},
   bulk(e){const k=e.dataset.v,ids=ui.sel;if(k==="clear"){ui.sel=new Set();return}
-    if(k!=="del")ui.undo=JSON.stringify(S.videos);
-    if(k==="del"){ui.undo=JSON.stringify(S.videos);S.videos=S.videos.filter(v=>!ids.has(v.id));ui.sel=new Set();toast("Videot poistettu.","",["undo","Kumoa"]);return}
+    ui.undo=JSON.stringify(S.videos);
     if(k==="cpm"){const c=parseFloat($("bc").value);if(isNaN(c)||c<0){toast("Anna CPM numerona, esim. 3.50.","warn");return}S.videos.forEach(v=>{if(ids.has(v.id)){v.cpm=c;v.off=false}});toast("Oma CPM asetettu.","ok",["undo","Kumoa"]);return}
     if(k==="logo"||k==="nologo"){S.videos.forEach(v=>{if(ids.has(v.id))v.logo=k==="logo"});toast(k==="logo"?"Logo pakotus asetettu (+$0,50 CPM).":"Logo pakotus poistettu.","ok",["undo","Kumoa"]);return}
     S.videos.forEach(v=>{if(!ids.has(v.id))return;if(k==="off")v.off=true;else{v.cat=k==="ai"?"ai":"irl";v.cpm=null;v.off=false;if(k==="reset")v.logo=false}});toast({irl:"Merkitty IRL-sisällöksi.",ai:"Merkitty AI-sisällöksi.",off:"Merkitty: ei kampanjassa.",reset:"Merkinnät palautettu."}[k],"ok",["undo","Kumoa"])},
