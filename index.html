@@ -304,12 +304,13 @@ async function syncAll(quiet){
   if(!ping||!ping.ok){ui.syncing=false;render();toast("Palvelinosaa (/api) ei vastaa. Tarkista Vercelissä, että api-kansio on mukana julkaisussa (Deployment → Functions) ja julkaise uudelleen.","err");return}
   if(!ping.youtubeKey&&yt.length){ui.syncing=false;render();toast("YOUTUBE_API_KEY puuttuu Vercelin asetuksista (Settings → Environment Variables). Lisää se ja julkaise uudelleen.","err");return}
   for(const a of yt){try{added+=merge("youtube",a,await api("/api/youtube?handle="+encodeURIComponent(a)+(quiet?"":"&t="+Date.now())))}catch(e){errs.push(`YouTube @${a}: ${e.message}`)}}
-  let ok=0,fail=0;const q=other.slice(0,40);
-  await Promise.all([0,1,2].map(async w=>{for(let i=w;i<q.length;i+=3){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views!=null){q[i].views=d.views;ok++}else fail++;if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++}}}));
+  let ok=0,fail=0;const q=other.slice(0,40),why=new Set();
+  for(let i=0;i<q.length;i++){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views!=null){q[i].views=d.views;ok++}else{fail++;if(d.note)why.add(d.note)}if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++;why.add(e.message)}
+    if(q[i].platform==="tiktok"&&i<q.length-1)await new Promise(r=>setTimeout(r,1100))}
   S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});S.lastTs=Date.now();save();ui.syncing=false;render();
   errs.forEach(e=>toast(e,"err"));
   if(!errs.length&&!quiet)toast(`Päivitetty${added?`, ${added} uutta videota`:""}${q.length?` · TikTok/Instagram: ${ok}/${q.length} päivittyi`:""}.`,"ok");
-  if(fail&&q.length)toast(`${fail} TikTok/Instagram-videon katseluja ei saatu haettua. Päivitä ne käsin taulukosta.`,"warn");
+  if(fail&&q.length)toast(`${fail} TikTok/Instagram-videon katseluja ei saatu haettua. ${[...why][0]||"Päivitä ne käsin taulukosta."}`,"warn");
 }
 async function fillFromLink(loud){
   const u=$("a_u"),m=$("a_m"),b=$("a_b"),url=u.value.trim(),pl=inferPlat(url);
