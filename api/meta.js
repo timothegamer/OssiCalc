@@ -31,8 +31,18 @@ async function tiktok(u) {
     const s = JSON.parse(raw).__DEFAULT_SCOPE__["webapp.video-detail"].itemInfo.itemStruct;
     fill({ id: s.id, title: s.desc, thumb: s.video?.cover, views: s.stats?.playCount, date: s.createTime ? day(s.createTime * 1000) : null, duration: s.video?.duration, author: s.author?.uniqueId });
   } catch (e) { /* TikTok esti */ }
-  if (d.views == null && d.id) { // 2) varalähde, jos katseluja ei saatu
-    const t = (await getJson("https://www.tikwm.com/api/?url=" + encodeURIComponent(`https://www.tiktok.com/video/${d.id}`)))?.data;
+  if (d.views == null && d.id) { // 2) varalähde (tikwm: max 1 haku/s, joten yritetään uudelleen)
+    const urls = [u.href, p.url, d.author ? `https://www.tiktok.com/@${d.author}/video/${d.id}` : null].filter(Boolean);
+    let t = null;
+    for (const x of [...new Set(urls)]) {
+      for (let k = 0; k < 3 && !t; k++) {
+        const j = await getJson("https://www.tikwm.com/api/?url=" + encodeURIComponent(x));
+        if (j?.code === 0 && j.data) t = j.data;
+        else if (/limit|second/i.test(j?.msg || "")) await new Promise(r => setTimeout(r, 1300 + Math.random() * 700));
+        else break;
+      }
+      if (t) break;
+    }
     if (t) fill({ title: t.title, thumb: t.cover, views: t.play_count, date: t.create_time ? day(t.create_time * 1000) : null, duration: t.duration, author: t.author?.unique_id });
   }
   if (!d.title || !d.thumb || !d.author) { // 3) oEmbed: otsikko, kuva, tekijä
@@ -60,7 +70,7 @@ async function instagram(u) {
 }
 
 module.exports = async (req, res) => {
-  const send = (code, o) => { res.setHeader("Cache-Control", code === 200 ? "s-maxage=300" : "no-store"); res.status(code).json(o); };
+  const send = (code, o) => { res.setHeader("Cache-Control", code === 200 && !o.partial ? "s-maxage=60" : "no-store"); res.status(code).json(o); };
   let u;
   try { u = new URL(String(req.query.url || "")); } catch (e) { return send(400, { error: "Linkki ei näytä oikealta osoitteelta." }); }
   const h = u.hostname.replace(/^(www|m)\./, "");
