@@ -294,6 +294,32 @@ function merge(p,a,d){let n=0;
     else{S.videos.push({id:uid(),xid,platform:p,date:x.date,views:x.views,title:x.title,url:x.url,thumb:x.thumb,acct:a,dur:x.duration,cat:"irl",cpm:null,off:false});n++}});
   if(d.followers!=null)S.followers[p+"|"+a]=d.followers;if(d.channel&&p==="youtube"&&a===accts("youtube")[0])S.channel=d.channel;return n;
 }
+/* ---- TikTok suoraan selaimesta (varareitti: oma IP, ei Vercelin) ---- */
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+const dayFi=t=>new Date(t).toLocaleDateString("sv",{timeZone:"Europe/Helsinki"});
+async function tikwmBrowser(handle){
+  const videos=[];let cursor=0;
+  for(let i=0;i<4;i++){
+    if(i)await sleepMs(1200);
+    let d=null,why="";
+    for(let k=0;k<4&&!d;k++){
+      try{const r=await fetch(`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(handle)}&count=30&cursor=${cursor}`),j=await r.json();
+        if(j&&j.code===0&&j.data)d=j.data;else{why=(j&&j.msg)||"tuntematon virhe";if(/limit|second|frequen|busy/i.test(why))await sleepMs(1300);else break}}
+      catch(e){why="selain ei saanut yhteyttä tikwm-palveluun";await sleepMs(900)}
+    }
+    if(!d)throw new Error(why);
+    let old=0;
+    for(const v of d.videos||[]){const date=v.create_time?dayFi(v.create_time*1000):null;if(!date)continue;if(date<"2026-09-16"){old++;continue}
+      videos.push({id:String(v.video_id||v.id),date,views:+v.play_count||0,title:v.title||"",url:`https://www.tiktok.com/@${(v.author&&v.author.unique_id)||handle}/video/${v.video_id||v.id}`,thumb:v.cover||null,duration:v.duration==null?null:v.duration})}
+    if(!d.hasMore||old>=3||!(d.videos||[]).length)break;cursor=d.cursor;
+  }
+  return{videos};
+}
+async function tikwmVideoBrowser(url){
+  for(let k=0;k<3;k++){try{const r=await fetch("https://www.tikwm.com/api/?hd=0&url="+encodeURIComponent(url)),j=await r.json();
+    if(j&&j.code===0&&j.data&&j.data.play_count!=null)return{views:j.data.play_count,thumb:j.data.cover};await sleepMs(1300)}catch(e){await sleepMs(900)}}
+  return null;
+}
 async function syncAll(quiet){
   if(ui.syncing)return;
   const yt=accts("youtube"),other=S.videos.filter(v=>v.platform!=="youtube"&&v.url);
@@ -305,10 +331,13 @@ async function syncAll(quiet){
   if(!ping.youtubeKey&&yt.length){ui.syncing=false;render();toast("YOUTUBE_API_KEY puuttuu Vercelin asetuksista (Settings → Environment Variables). Lisää se ja julkaise uudelleen.","err");return}
   for(const a of yt){try{added+=merge("youtube",a,await api("/api/youtube?handle="+encodeURIComponent(a)+(quiet?"":"&t="+Date.now())))}catch(e){errs.push(`YouTube @${a}: ${e.message}`)}}
   const got=new Set();
-  for(const a of accts("tiktok")){let d;try{d=await api("/api/tiktok?handle="+encodeURIComponent(a))}catch(e1){try{d=await api("/api/videos?platform=tiktok&handle="+encodeURIComponent(a))}catch(e2){errs.push(`TikTok @${a}: ${e1.message}`);continue}}
+  for(const a of accts("tiktok")){let d,e1="",e2="";
+    try{d=await api("/api/tiktok?handle="+encodeURIComponent(a))}catch(e){e1=e.message}
+    if(!d){try{d=await tikwmBrowser(a)}catch(e){e2=e.message}}
+    if(!d){try{d=await api("/api/videos?platform=tiktok&handle="+encodeURIComponent(a))}catch(e3){errs.push(`TikTok @${a}: palvelin: ${e1} · selain: ${e2}`);continue}}
     added+=merge("tiktok",a,d);(d.videos||[]).forEach(x=>got.add("tiktok|"+x.id))}
   let ok=0,fail=0;const q=other.filter(v=>!got.has(v.xid)).slice(0,40),why=new Set();
-  for(let i=0;i<q.length;i++){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views!=null){q[i].views=d.views;ok++}else{fail++;if(d.note)why.add(d.note)}if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++;why.add(e.message)}
+  for(let i=0;i<q.length;i++){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views==null&&q[i].platform==="tiktok"){const b=await tikwmVideoBrowser(q[i].url);if(b){d.views=b.views;if(b.thumb&&!d.thumb)d.thumb=b.thumb}}if(d.views!=null){q[i].views=d.views;ok++}else{fail++;if(d.note)why.add(d.note)}if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++;why.add(e.message)}
     if(q[i].platform==="tiktok"&&i<q.length-1)await new Promise(r=>setTimeout(r,1100))}
   S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});S.lastTs=Date.now();save();ui.syncing=false;render();
   errs.forEach(e=>toast(e,"err"));
