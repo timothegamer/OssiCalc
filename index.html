@@ -50,6 +50,8 @@ button.b:hover{background:var(--hv)}button.p{background:var(--ac);border-color:v
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:50;width:min(560px,92vw)}
 .toast{background:#303030;color:#fff;padding:12px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px #0006}.toast.err{border-left:4px solid #ff7a70}.toast.ok{border-left:4px solid #5bd17f}.toast.warn{border-left:4px solid #ffb74d}
 .toast button{background:none;border:0;color:#8ab4f8;font:inherit;font-weight:500;cursor:pointer}
+#pb{position:fixed;top:0;left:0;height:3px;width:35%;background:var(--ac);z-index:60;animation:pb 1.1s ease-in-out infinite}@keyframes pb{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.toast .x{color:#fff;opacity:.7;font-size:18px;line-height:1;padding:0 2px}.ins{display:flex;flex-direction:column;gap:8px}.ins div{display:flex;gap:10px;align-items:baseline}.ins i{font-style:normal;color:var(--ac);font-weight:700}
 a.b{text-decoration:none;display:inline-block}.ae{display:block;text-align:center;margin:16px 8px 0}
 .lg{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin-top:4px;cursor:pointer}.sm{font-size:12px}
 .vcards{display:none}.vc{display:grid;grid-template-columns:auto 96px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd);align-items:start}
@@ -81,8 +83,9 @@ const init=()=>({setup:false,handles:{youtube:"",tiktok:"",instagram:""},ranks:{
 let S;try{S=Object.assign(init(),JSON.parse(localStorage.getItem(K))||{})}catch(e){S=init()}
 if(!S.themeSet){S.theme="dark";S.themeSet=true}
 S.followers=S.followers||{};S.ref=S.ref||{by:"",list:[]};S.ranks=S.ranks||{};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("Tietoja ei voitu tallentaa selaimeen (yksityinen selaus?).","warn")}};
-let ui={view:"overview",plat:"all",paid:false,sel:new Set(),modal:null,q:"",sort:"date",armed:false,syncing:false,err:"",undo:null,did:null};
+const save=()=>{try{try{S.prefs={plat:ui.plat,sort:ui.sort,paid:ui.paid}}catch(e){}localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("Tietoja ei voitu tallentaa selaimeen (yksityinen selaus?).","warn")}};
+const VIEWS=["overview","videos","payouts","refs","settings"],fromHash=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview",pf=S.prefs||{};
+let ui={view:fromHash(),plat:pf.plat||"all",paid:!!pf.paid,sel:new Set(),modal:null,q:"",sort:pf.sort||"date",armed:false,syncing:false,err:"",undo:null,did:null};
 const money=x=>"$"+x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=x=>Math.round(x||0).toLocaleString("fi-FI");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -92,7 +95,9 @@ const $=id=>document.getElementById(id),uid=()=>Date.now().toString(36)+Math.ran
 const ICON="data:image/jpeg;base64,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";
 const IC={home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",video:"M4 5h16v14H4zM10 9v6l5-3z",cash:"M3 6h18v12H3zM12 9a3 3 0 100 6 3 3 0 000-6z",gift:"M3 9h18v4H3zM5 13h14v8H5zM12 9v12M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zM12 9c3 0 4-4 1-4-2 0-1 4-1 4z",gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
 const ic=n=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${IC[n][0]==="<"?IC[n]:`<path d="${IC[n]}"/>`}</svg>`;
-function toast(msg,type="",act){const t=document.createElement("div");t.className="toast "+type;t.innerHTML=`<span>${esc(msg)}</span>`+(act?`<button data-a="${act[0]}">${act[1]}</button>`:"");$("toasts").appendChild(t);setTimeout(()=>t.remove(),act?9000:6000)}
+function toast(msg,type="",act){const t=document.createElement("div");t.className="toast "+type;
+  t.innerHTML=`<span>${esc(msg)}</span><span style="display:flex;gap:10px;align-items:center">`+(act?`<button data-a="${act[0]}">${act[1]}</button>`:"")+(type==="err"?`<button class="x" data-a="x" aria-label="Sulje">×</button>`:"")+`</span>`;
+  $("toasts").appendChild(t);if(type!=="err")setTimeout(()=>t.remove(),act?9000:6000)}
 
 /* ---- Säännöt ---- */
 function calc(v){
@@ -129,10 +134,22 @@ function cycles(it){
 }
 const bars=a=>{if(!a.length)return'<div class="empty">Ei dataa vielä.</div>';const m=Math.max(...a.map(x=>x.v))||1,w=640/a.length;
   return`<svg viewBox="0 0 640 180" role="img" style="width:100%;max-height:220px"><line x1="0" x2="640" y1="144" y2="144" stroke="var(--bd)"/>`+a.map((x,i)=>{const h=x.v/m*124;
-  return`<rect x="${i*w+5}" y="${144-h}" width="${Math.max(w-10,2)}" height="${h}" rx="3" fill="var(--ac)"><title>${esc(x.l)}: ${esc(x.t)}</title></rect><text x="${i*w+w/2}" y="164" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(x.l)}</text>`}).join("")+`</svg>`};
+  return`<rect x="${i*w+5}" y="${144-h}" width="${Math.max(w-10,2)}" height="${h}" rx="3" fill="var(--ac)"><title>${esc(x.l)}: ${esc(x.t)}</title></rect>${a.length<=10?`<text x="${i*w+w/2}" y="${140-h}" text-anchor="middle" font-size="10" fill="var(--tx)">${esc(x.s||(x.v>=1000?(x.v/1000).toFixed(1)+"k":Math.round(x.v)))}</text>`:""}<text x="${i*w+w/2}" y="164" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(x.l)}</text>`}).join("")+`</svg>`};
 const vis=()=>S.videos.filter(v=>ui.plat==="all"||v.platform===ui.plat);
 const sorters={date:(a,b)=>b.date.localeCompare(a.date),views:(a,b)=>b.views-a.views,earn:(a,b)=>calc(b).earn-calc(a).earn};
 const thumb=v=>`<div class="th">${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${v.thumb?"":esc(PL[v.platform].n[0])}</div>`;
+const rel=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"juuri nyt":m<60?m+" min sitten":m<1440?Math.round(m/60)+" h sitten":new Date(t).toLocaleDateString("fi-FI")};
+const dd=p=>{const n=Math.round((new Date(p+"T00:00:00Z")-new Date(today()+"T00:00:00Z"))/864e5);return n<=0?"tänään":n===1?"huomenna":n+" pv päästä"};
+function insightCard(){
+  const L=[],cy=cycles(items()),nx=cy.find(c=>c.up);
+  if(nx)L.push(`Seuraava payout <b>${fd(nx.pay)}</b> (${dd(nx.pay)}): <b>${money(nx.tot)}</b>${nx.ok?"":" – alle $50, siirtyy seuraavaan maksuun"}.`);
+  const near=S.videos.filter(v=>{const c=calc(v);return !v.off&&c.min&&!c.reason.indexOf("Alle")&&v.views>=c.min*.7});
+  if(near.length)L.push(`<b>${near.length}</b> videota on lähellä katselurajaa (yli 70 %): ${near.slice(0,3).map(v=>esc((v.title||"nimetön").slice(0,28))).join(", ")}${near.length>3?"…":""}.`);
+  const zero=S.videos.filter(v=>!v.off&&v.date>="2026-09-16"&&v.views===0).length;
+  if(zero)L.push(`${zero} videolla on 0 katselua. Paina Päivitä tiedot, jotta katselut haetaan.`);
+  if(S.lastTs&&Date.now()-S.lastTs>864e5)L.push("Tietoja ei ole päivitetty yli vuorokauteen.");
+  return L.length?`<div class="card"><h2>Huomiot</h2><div class="ins">${L.map(x=>`<div><i>›</i><span>${x}</span></div>`).join("")}</div></div>`:"";
+}
 const catTag=v=>(v.off?"Ei kampanjassa":v.cpm!=null?"Oma CPM":v.cat==="ai"?"AI":"IRL")+(v.logo&&!v.off&&v.cpm==null?" · Logo":"");
 
 /* ---- Näkymät ---- */
@@ -144,7 +161,7 @@ function overview(){
   const top=[...C].sort((a,b)=>b[0].views-a[0].views).slice(0,5);
   const step=(ok,t,a)=>`<div class="row" style="align-items:center;margin-bottom:6px"><span class="${ok?"ok":"mut"}">${ok?"✓":"○"}</span><span style="${ok?"text-decoration:line-through;color:var(--mut)":""}">${t}</span>${ok?"":`<button class="b" data-a="${a[0]}">${a[1]}</button>`}</div>`;
   return`${S.videos.length?"":`<div class="card"><h2>Näin pääset alkuun</h2>${step(Object.keys(P).some(p=>accts(p).length),"Lisää sometilit",["openAcc","Lisää tilit"])}${step(false,"Hae videot YouTubesta tai lisää TikTok- ja Instagram-videot linkillä",["openAdd","Lisää video"])}${step(false,"Merkitse AI-videot ja omat CPM:t Videot-sivulla",["nav","Avaa Videot"])}</div>`}
-${chips()}<div class="kpis"><div class="kpi"><small>Katselut</small><div>${num(views)}</div></div><div class="kpi"><small>Arvioitu revenue</small><div>${money(rev)}</div><span>${C.filter(([,c])=>c.earn>0).length}/${V.length} videota maksettavaa</span></div>
+${insightCard()}${chips()}<div class="kpis"><div class="kpi"><small>Katselut</small><div>${num(views)}</div></div><div class="kpi"><small>Arvioitu revenue</small><div>${money(rev)}</div><span>${C.filter(([,c])=>c.earn>0).length}/${V.length} videota maksettavaa</span></div>
 <div class="kpi"><small>Seuraava payout${nx?" "+fd(nx.pay):""}</small><div>${nx?money(nx.tot):"–"}</div><span>${nx&&!nx.ok?"alle $50, siirtyy eteenpäin":" "}</span></div><div class="kpi"><small>Seuraajat</small><div>${fol()}</div></div></div>
 <div class="card"><h2>Kaikki tulot yhdessä</h2>${(()=>{const it=items(),t=k=>it.filter(x=>x.k===k).reduce((q,x)=>q+x.amt,0),all=it.reduce((q,x)=>q+x.amt,0);
 return`<div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end"><div><small class="mut">Yhteensä (arvio)</small><div style="font-size:32px;font-weight:500">${money(all)}</div></div>
@@ -159,8 +176,8 @@ const cur=v=>v.off?"off":v.cpm!=null?"cpm":v.cat==="ai"?"ai":"irl";
 const clsSel=v=>`<select data-c="cls" data-id="${v.id}" aria-label="Luokka">${[["irl","IRL"],["ai","AI-sisältö"],["off","Ei kampanjassa"],["cpm",v.cpm!=null?"Oma CPM $"+v.cpm.toFixed(2):"Oma CPM…"]].map(([k,l])=>`<option value="${k}" ${cur(v)===k?"selected":""}>${l}</option>`).join("")}</select><label class="lg"><input type="checkbox" data-c="logo" data-id="${v.id}" ${v.logo?"checked":""}> Logo pakotus</label>`;
 const vfilter=()=>{const q=ui.q.toLowerCase();return vis().filter(v=>(!q||(v.title||"").toLowerCase().includes(q))&&(!ui.paid||calc(v).earn>0))};
 function vlist(){
-  if(!S.videos.length)return`<div class="empty"><b>Ei vielä videoita</b>Hae YouTube-videot automaattisesti tai lisää TikTok- ja Instagram-videot linkillä.<br><button class="b p" data-a="openAdd">Lisää video linkillä</button> <button class="b" data-a="sync">Päivitä tiedot</button></div>`;
-  const V=vfilter().sort(sorters[ui.sort]).slice(0,300);
+  if(!S.videos.length)return`<div class="empty"><b>${ui.syncing?"Haetaan videoita…":"Ei vielä videoita"}</b>${ui.syncing?"Tämä voi kestää hetken.":"Hae YouTube-videot automaattisesti tai lisää TikTok- ja Instagram-videot linkillä."}<br><button class="b p" data-a="openAdd">Lisää video linkillä</button> <button class="b" data-a="sync">Päivitä tiedot</button></div>`;
+  const F=vfilter().sort(sorters[ui.sort]),V=F.slice(0,300),pd=F.filter(v=>calc(v).earn>0);
   if(!V.length)return`<div class="empty"><b>Ei tuloksia</b>${ui.paid?"Yksikään video ei ole vielä maksettava tällä rajauksella.":"Kokeile toista hakusanaa tai alustaa."}</div>`;
   const all=V.every(v=>ui.sel.has(v.id)),ck=v=>`<input type="checkbox" data-c="sel" data-id="${v.id}" ${ui.sel.has(v.id)?"checked":""}>`;
   const meta=v=>`<span class="dot" style="background:${PL[v.platform].c}"></span>${P[v.platform]}${v.acct?" · "+esc(v.acct):""}`;
@@ -170,7 +187,7 @@ function vlist(){
   const cards=`<div class="vcards"><label class="lg" style="padding:4px 0 8px"><input type="checkbox" data-c="all" ${all?"checked":""}> Valitse kaikki</label>`+V.map(v=>{const c=calc(v);
     return`<div class="vc">${ck(v)}${thumb(v)}<div>${link(v)}<div class="mut sm">${meta(v)} · ${fd(v.date)} · ${num(v.views)} katselua</div></div>
 <div class="vcb"><div>${clsSel(v)}</div><div style="text-align:right"><b>${money(c.earn)}</b><div class="sm mut">${c.cpm?"CPM $"+c.cpm.toFixed(2):"–"}</div></div><div class="sm ${c.reason?"warn":"ok"}" style="width:100%">${esc(c.reason||"Maksettava")}</div></div></div>`}).join("")+`</div>`;
-  return table+cards;
+  return`<div class="mut sm" style="margin-bottom:8px">${F.length} videota · ${pd.length} maksettavaa · ${money(pd.reduce((q,v)=>q+calc(v).earn,0))}</div>`+table+cards;
 }
 function bulkBar(){const n=ui.sel.size;return n?`<div class="bulk"><b>${n} valittu</b><button class="b" data-a="bulk" data-v="irl">IRL</button><button class="b" data-a="bulk" data-v="ai">AI-sisältö</button><button class="b" data-a="bulk" data-v="logo">Logo pakotus</button><button class="b" data-a="bulk" data-v="nologo">Ei logoa</button><button class="b" data-a="bulk" data-v="off">Ei kampanjassa</button><button class="b" data-a="bulk" data-v="reset">Palauta</button>
 <span style="white-space:nowrap">Oma CPM $ <input id="bc" type="number" step="0.01" min="0" style="width:84px"> <button class="b p" data-a="bulk" data-v="cpm">Aseta</button></span><button class="b" data-a="bulk" data-v="del" style="margin-left:auto;color:var(--bad)">Poista</button><button class="b" data-a="bulk" data-v="clear">Tyhjennä valinta</button></div>`:""}
@@ -178,8 +195,8 @@ function videos(){return`${chips()}<div class="row"><span class="chip ${ui.paid?
 <div id="bulk">${bulkBar()}</div><div class="card" id="vlist">${vlist()}</div>`}
 function payouts(){
   const cy=cycles(items()),past=cy.filter(c=>!c.up&&c.ok).reduce((s,c)=>s+c.tot,0),nx=cy.find(c=>c.up);
-  return`<div class="kpis"><div class="kpi"><small>Maksettu aiemmin (arvio)</small><div>${money(past)}</div></div><div class="kpi"><small>Seuraava payout</small><div>${nx?money(nx.tot):"–"}</div></div><div class="kpi"><small>Maksupäivä</small><div>${nx?fd(nx.pay):"–"}</div></div></div>
-<div class="card"><h2>Payoutit sykleittäin</h2>${bars(cy.map(c=>({l:fd(c.pay),v:c.tot,t:money(c.tot)})))}</div>
+  return`<div class="kpis"><div class="kpi"><small>Maksettu aiemmin (arvio)</small><div>${money(past)}</div></div><div class="kpi"><small>Seuraava payout</small><div>${nx?money(nx.tot):"–"}</div></div><div class="kpi"><small>Maksupäivä</small><div>${nx?fd(nx.pay):"–"}</div><span>${nx?dd(nx.pay):""}</span></div></div>
+<div class="card"><h2>Payoutit sykleittäin</h2>${bars(cy.map(c=>({l:fd(c.pay),v:c.tot,t:money(c.tot),s:"$"+Math.round(c.tot)})))}</div>
 <div class="card tw"><table><tr><th>Payout</th><th>Jakso</th><th>Ansio</th><th>Siirtynyt</th><th>Yhteensä</th><th>Tila</th></tr>${cy.map(c=>`<tr><td>${fd(c.pay)}</td><td>${fd(c.s)}–${fd(c.e)}</td><td>${money(c.a)}</td><td>${money(c.carry)}</td><td><b>${money(c.tot)}</b></td><td>${c.ok?(c.up?'<span class="warn">Tulossa</span>':'<span class="ok">Maksettu</span>'):'<span class="mut">Alle $50, siirtyy</span>'}</td></tr>`).join("")}</table></div>
 <p class="mut">Arvio perustuu videon julkaisupäivään. Payout on jakson loppu + 7 pv. Referralit ja creditit lasketaan niiden päivämäärän mukaan.</p>`;
 }
@@ -224,10 +241,11 @@ function render(){
   const y=scrollY,N=[["overview","Katsaus","home"],["videos","Videot","video"],["payouts","Payoutit","cash"],["refs","Referralit & creditit","gift"],["settings","Asetukset","gear"]],cur=N.find(n=>n[0]===ui.view);
   const first=Object.keys(P).flatMap(accts)[0];
   document.documentElement.dataset.theme=S.theme==="auto"?"":S.theme;
-  $("app").innerHTML=`<div class="shell"><aside><div class="brand"><img src="${ICON}" alt="OssiCalc" width="30" height="30"></div><div class="ch"><div class="av ${S.channel?.thumb?"":"l"}" ${S.channel?.thumb?`style="background-image:url('${esc(S.channel.thumb)}')"`:""}>${S.channel?.thumb?"":esc((first||"O")[0].toUpperCase())}</div><b>${first?"@"+esc(first):"Oma profiili"}</b><small>${S.videos.length} videota</small></div>
+  $("app").innerHTML=`${ui.syncing?'<div id="pb"></div>':""}<div class="shell"><aside><div class="brand"><img src="${ICON}" alt="OssiCalc" width="30" height="30"></div><div class="ch"><div class="av ${S.channel?.thumb?"":"l"}" ${S.channel?.thumb?`style="background-image:url('${esc(S.channel.thumb)}')"`:""}>${S.channel?.thumb?"":esc((first||"O")[0].toUpperCase())}</div><b>${first?"@"+esc(first):"Oma profiili"}</b><small>${S.videos.length} videota</small></div>
 ${N.map(([k,l,i])=>`<button class="n ${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${ic(i)}<span>${l}</span></button>`).join("")}<a class="b p ae" href="https://ossiclippers.com/clippausohjeet" target="_blank" rel="noopener">Tienaa clippaamalla</a></aside>
-<div><div class="top"><h1>${cur[1]}</h1><span class="mut hm" id="st">${ui.syncing?'<span class="sp">⟳</span> Päivitetään…':S.last?"Päivitetty "+esc(S.last):""}</span><a class="b p" href="https://ossiclippers.com/clippausohjeet" target="_blank" rel="noopener">Tienaa clippaamalla</a><button class="b" data-a="sync" ${ui.syncing?"disabled":""}>Päivitä tiedot</button></div>
+<div><div class="top"><h1>${cur[1]}</h1><span class="mut hm" id="st">${ui.syncing?'<span class="sp">⟳</span> Päivitetään…':S.lastTs?"Päivitetty "+rel(S.lastTs):S.last?"Päivitetty "+esc(S.last):""}</span><a class="b p" href="https://ossiclippers.com/clippausohjeet" target="_blank" rel="noopener">Tienaa clippaamalla</a><button class="b" data-a="sync" ${ui.syncing?"disabled":""}>${ui.syncing?"Päivitetään…":"Päivitä tiedot"}</button></div>
 <div class="page">${{overview,videos,payouts,refs,settings}[ui.view]()}</div><footer><span>© 2026 OssiCalc</span><span>Tehnyt Discord @timothegammer21</span></footer></div></div>`+modal();
+  if(ui.modal&&ui.modal!=="detail"){const i=document.querySelector(".md input:not([type=checkbox])");if(i&&!document.activeElement.closest(".md"))i.focus()}
   scrollTo(0,y);
 }
 
@@ -256,7 +274,7 @@ async function syncAll(quiet){
   for(const a of yt){try{added+=merge("youtube",a,await api("/api/youtube?handle="+encodeURIComponent(a)))}catch(e){errs.push(`YouTube @${a}: ${e.message}`)}}
   let ok=0,fail=0;const q=other.slice(0,40);
   await Promise.all([0,1,2].map(async w=>{for(let i=w;i<q.length;i+=3){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views!=null){q[i].views=d.views;ok++}else fail++;if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++}}}));
-  S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});save();ui.syncing=false;render();
+  S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});S.lastTs=Date.now();save();ui.syncing=false;render();
   errs.forEach(e=>toast(e,"err"));
   if(!errs.length&&!quiet)toast(`Päivitetty${added?`, ${added} uutta videota`:""}${q.length?` · TikTok/Instagram: ${ok}/${q.length} päivittyi`:""}.`,"ok");
   if(fail&&q.length)toast(`${fail} TikTok/Instagram-videon katseluja ei saatu haettua. Päivitä ne käsin taulukosta.`,"warn");
@@ -282,8 +300,9 @@ function addV(o){
 
 /* ---- Toiminnot ---- */
 const A={
+  x(e){e.closest(".toast").remove();return"keep"},
   paid(){ui.paid=!ui.paid;ui.sel=new Set()},
-  nav(e){ui.view=e.dataset.v;ui.armed=false;ui.sel=new Set()},plat(e){ui.plat=e.dataset.v},
+  nav(e){ui.view=e.dataset.v;ui.armed=false;ui.sel=new Set();if(location.hash!=="#"+ui.view)history.pushState(null,"","#"+ui.view);scrollTo(0,0)},plat(e){ui.plat=e.dataset.v},
   openAcc(){ui.modal="acc";ui.err=""},openAdd(){ui.modal="add";ui.err=""},closeModal(){if(ui.modal==="acc"&&!S.setup){S.setup=true;save()}ui.modal=null;ui.err=""},
   saveAcc(){const bad=[];Object.keys(P).forEach(p=>{const v=$("h_"+p).value.split(",").map(x=>x.trim().replace(/^@/,"").replace(/^https?:\/\/[^@]*\/@?/,"")).filter(Boolean);
       v.forEach(h=>{if(!/^[A-Za-z0-9._-]{1,60}$/.test(h))bad.push(h)})});
@@ -308,17 +327,19 @@ const A={
     ui.modal=null;ui.err="";save();render();toast(u.dataset.views?"Video lisätty.":"Video lisätty. Katselut päivittyvät, kun haku onnistuu (Päivitä tiedot).","ok")},
   sync(){syncAll();return"keep"},
   bulk(e){const k=e.dataset.v,ids=ui.sel;if(k==="clear"){ui.sel=new Set();return}
+    if(k!=="del")ui.undo=JSON.stringify(S.videos);
     if(k==="del"){ui.undo=JSON.stringify(S.videos);S.videos=S.videos.filter(v=>!ids.has(v.id));ui.sel=new Set();toast("Videot poistettu.","",["undo","Kumoa"]);return}
-    if(k==="cpm"){const c=parseFloat($("bc").value);if(isNaN(c)||c<0){toast("Anna CPM numerona, esim. 3.50.","warn");return}S.videos.forEach(v=>{if(ids.has(v.id)){v.cpm=c;v.off=false}});toast("Oma CPM asetettu.","ok");return}
-    if(k==="logo"||k==="nologo"){S.videos.forEach(v=>{if(ids.has(v.id))v.logo=k==="logo"});toast(k==="logo"?"Logo pakotus asetettu (+$0,50 CPM).":"Logo pakotus poistettu.","ok");return}
-    S.videos.forEach(v=>{if(!ids.has(v.id))return;if(k==="off")v.off=true;else{v.cat=k==="ai"?"ai":"irl";v.cpm=null;v.off=false;if(k==="reset")v.logo=false}});toast({irl:"Merkitty IRL-sisällöksi.",ai:"Merkitty AI-sisällöksi.",off:"Merkitty: ei kampanjassa.",reset:"Merkinnät palautettu."}[k],"ok")},
+    if(k==="cpm"){const c=parseFloat($("bc").value);if(isNaN(c)||c<0){toast("Anna CPM numerona, esim. 3.50.","warn");return}S.videos.forEach(v=>{if(ids.has(v.id)){v.cpm=c;v.off=false}});toast("Oma CPM asetettu.","ok",["undo","Kumoa"]);return}
+    if(k==="logo"||k==="nologo"){S.videos.forEach(v=>{if(ids.has(v.id))v.logo=k==="logo"});toast(k==="logo"?"Logo pakotus asetettu (+$0,50 CPM).":"Logo pakotus poistettu.","ok",["undo","Kumoa"]);return}
+    S.videos.forEach(v=>{if(!ids.has(v.id))return;if(k==="off")v.off=true;else{v.cat=k==="ai"?"ai":"irl";v.cpm=null;v.off=false;if(k==="reset")v.logo=false}});toast({irl:"Merkitty IRL-sisällöksi.",ai:"Merkitty AI-sisällöksi.",off:"Merkitty: ei kampanjassa.",reset:"Merkinnät palautettu."}[k],"ok",["undo","Kumoa"])},
   refby(){S.ref.by=$("r_by").value.trim();toast("Tallennettu.","ok")},
   addref(){const n=$("r_n").value.trim();if(!n){toast("Anna kutsutun nimi.","warn");return}S.ref.list.push({name:n,top:+$("r_v").value||0,date:$("r_d").value||today()})},delref(e){S.ref.list.splice(+e.dataset.i,1)},
   addcr(){const l=$("c_l").value.trim();if(!l){toast("Anna video tai linkki.","warn");return}S.credits.push({label:l,views:+$("c_v").value||0,date:$("c_d").value||today()})},delcr(e){S.credits.splice(+e.dataset.i,1)},
   export(){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ossicalc-"+today()+".json";a.click();return"keep"},
   reset(){if(!ui.armed){ui.armed=true;return}S=init();ui={...ui,view:"overview",sel:new Set(),armed:false};localStorage.removeItem(K);toast("Tiedot tyhjennetty.","ok")}
 };
-document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||!A[t.dataset.a])return;if(t.tagName==="A")e.preventDefault();
+document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("ov")){A.closeModal();render();return}
+  const t=e.target.closest("[data-a]");if(!t||!A[t.dataset.a])return;if(t.tagName==="A")e.preventDefault();
   const r=A[t.dataset.a](t);if(r&&r.then){r.then(()=>{});return}if(r==="keep")return;save();render()});
 document.addEventListener("input",e=>{if(e.target.id==="q"){ui.q=e.target.value;$("vlist").innerHTML=vlist()}});
 document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)return;const v=S.videos.find(x=>x.id===t.dataset.id);
@@ -327,12 +348,19 @@ document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)retu
   if(c==="all"){vfilter().forEach(x=>t.checked?ui.sel.add(x.id):ui.sel.delete(x.id))}
   else if(c==="cls"&&v){const k=t.value;
     if(k==="cpm"){ui.did=v.id;ui.modal="detail";ui.err="";render();const el=$("d_c");if(el)el.focus();return}
-    if(k==="off")v.off=true;else{v.off=false;v.cat=k;v.cpm=null}}
+    ui.undo=JSON.stringify(S.videos);if(k==="off")v.off=true;else{v.off=false;v.cat=k;v.cpm=null}toast("Luokka vaihdettu.","",["undo","Kumoa"])}
   else if(c==="logo"&&v)v.logo=t.checked;
   else if(c==="sort")ui.sort=t.value;else if(c==="theme")S.theme=t.value;
   else if(c==="rank"){(S.ranks[t.dataset.k]=S.ranks[t.dataset.k]||{r:0,from:""}).r=+t.value}
   else if(c==="rfrom"){(S.ranks[t.dataset.k]=S.ranks[t.dataset.k]||{r:0,from:""}).from=t.value}
   save();render()});
+document.addEventListener("keydown",e=>{if(!ui.modal)return;
+  if(e.key==="Escape"){A.closeModal();render();return}
+  if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"){e.preventDefault();
+    if(e.target.id==="a_u"){A.fetchLink();return}
+    const r=A[{acc:"saveAcc",add:"addVideo",detail:"saveDetail"}[ui.modal]]();if(r&&r.then)return;if(r!=="keep"){save();render()}}});
+window.addEventListener("popstate",()=>{ui.view=fromHash();ui.sel=new Set();render()});
+setInterval(()=>{const el=$("st");if(el&&S.lastTs&&!ui.syncing)el.textContent="Päivitetty "+rel(S.lastTs)},60e3);
 window.addEventListener("error",()=>toast("Jokin meni pieleen. Lataa sivu uudelleen. Tietosi ovat tallessa.","err"));
 if(!S.setup)ui.modal="acc";
 render();
