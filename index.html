@@ -90,6 +90,18 @@ aside button.n{border-radius:10px}aside button.n.on{background:color-mix(in srgb
 th{text-transform:none;font-size:12px}tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .md{border-radius:18px;box-shadow:var(--sh)}
 @media(max-width:860px){.kpi.hero{grid-column:1/-1}.kpi.hero div{font-size:32px}.th{width:96px;height:54px}}
+.shell>div{min-width:0}html,body{overflow-x:hidden}
+@media(max-width:860px){
+.top{flex-wrap:nowrap;gap:6px;padding:8px 10px}.top h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .b{font-size:13px;padding:7px 11px;min-height:36px}
+button.b,select,input:not([type=checkbox]){min-height:40px}
+.kpi.hero div{font-size:30px}.kpi div{font-size:20px}
+.chips{margin-left:-2px;-webkit-overflow-scrolling:touch}
+.vc{grid-template-columns:auto 84px 1fr}.vcb select{max-width:none;width:100%}
+.page{padding-bottom:110px}.bulk{top:calc(56px + env(safe-area-inset-top,0px));overflow-x:auto;flex-wrap:nowrap}
+.bulk .b{flex:none}.row>label,.row input[type=number]{max-width:100%}
+.md .row>label{flex:1 1 140px}.card table{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -260,7 +272,7 @@ function render(){
   const first=Object.keys(P).flatMap(accts)[0];
   document.documentElement.dataset.theme=S.theme==="auto"?"":S.theme;
   $("app").innerHTML=`${ui.syncing?'<div id="pb"></div>':""}<div class="shell"><aside><div class="brand"><img src="${ICON}" alt="OssiCalc" width="30" height="30"></div><div class="ch"><div class="av ${S.channel?.thumb?"":"l"}" ${S.channel?.thumb?`style="background-image:url('${esc(S.channel.thumb)}')"`:""}>${S.channel?.thumb?"":esc((first||"O")[0].toUpperCase())}</div><b>${first?"@"+esc(first):"Oma profiili"}</b><small>${S.videos.length} videota</small></div>
-${N.map(([k,l,i])=>`<button class="n ${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${ic(i)}<span>${l}</span></button>`).join("")}<a class="b p ae" href="https://ossiclippers.com/clippausohjeet" target="_blank" rel="noopener">Tienaa clippaamalla</a></aside>
+${N.map(([k,l,i])=>`<button class="n ${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${ic(i)}<span>${l}</span></button>`).join("")}</aside>
 <div><div class="top"><h1>${cur[1]}</h1><span class="mut hm" id="st">${ui.syncing?'<span class="sp">⟳</span> Päivitetään…':S.lastTs?"Päivitetty "+rel(S.lastTs):S.last?"Päivitetty "+esc(S.last):""}</span><a class="b p" href="https://ossiclippers.com/clippausohjeet" target="_blank" rel="noopener">Tienaa clippaamalla</a><button class="b" data-a="sync" ${ui.syncing?"disabled":""}>${ui.syncing?"Päivitetään…":"Päivitä tiedot"}</button></div>
 <div class="page">${{overview,videos,payouts,refs,settings}[ui.view]()}</div><footer><span>© 2026 OssiCalc</span><span>Tehnyt Discord @timothegammer21</span></footer></div></div>`+modal();
   if(ui.modal&&ui.modal!=="detail"){const i=document.querySelector(".md input:not([type=checkbox])");if(i&&!document.activeElement.closest(".md"))i.focus()}
