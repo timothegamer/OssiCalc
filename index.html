@@ -235,7 +235,7 @@ ${Object.keys(P).map(p=>`<div class="row"><label style="width:100%"><span>${pi(p
 <div class="row"><label style="flex:1">Linkki<input id="a_u" placeholder="https://…" style="width:100%"></label><button class="b" id="a_b" data-a="fetchLink">Hae tiedot</button></div><div class="mut" id="a_m" style="margin-bottom:8px"></div>
 <div class="row"><label>Alusta<select id="a_p">${opts}</select></label><label>Tili<input id="a_a" placeholder="valinnainen"></label></div>
 <div class="row"><label style="width:100%">Otsikko<input id="a_t" style="width:100%"></label></div><div class="row"><label>Julkaisupäivä<input id="a_d" type="date" value="${today()}"></label></div><div class="row"><label>Katselut<input id="a_v" type="number" min="0" placeholder="haetaan linkistä"></label></div><p class="mut sm">Jos TikTok tai Instagram ei anna katseluja, kirjoita ne tähän. Ne päivittyvät, kun haku onnistuu myöhemmin.</p>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a_l"> Logo pakotus (+$0,50 CPM)</label><div class="err" id="err">${esc(ui.err)}</div><div class="acts"><button class="b" data-a="closeModal">Peruuta</button><button class="b p" data-a="addVideo">Lisää</button></div></div></div>`}
+<div class="row"><label>Logo pakotus / deduction<select id="a_o" onchange="document.getElementById('a_xw').style.display=(this.value==='ded'||this.value==='both')?'':'none'"><option value="none">Ei mitään</option><option value="logo">Logo pakotus (+$0,50 CPM)</option><option value="ded">Custom deduction</option><option value="both">Logo pakotus + custom deduction</option></select></label><label id="a_xw" style="display:none">Deduction (%)<input id="a_x" type="number" min="0" max="100" step="1" value="30" style="width:110px"></label></div><div class="err" id="err">${esc(ui.err)}</div><div class="acts"><button class="b" data-a="closeModal">Peruuta</button><button class="b p" data-a="addVideo">Lisää</button></div></div></div>`}
   if(ui.modal==="detail"){const v=S.videos.find(x=>x.id===ui.did);if(!v)return"";const c=calc(v);
     return`<div class="ov"><div class="md"><h2>${esc(v.title||"(nimetön)")}</h2><div style="display:flex;gap:14px;margin-bottom:12px"><div class="th" style="width:160px;height:90px">${v.thumb?`<img src="${esc(v.thumb)}" alt="" referrerpolicy="no-referrer">`:esc(P[v.platform][0])}</div><div class="mut">${pi(v.platform)}${P[v.platform]}${v.acct?", "+esc(v.acct):""}<br>${catTag(v)}${v.url?`<br><a href="${esc(v.url)}" target="_blank" rel="noopener">Avaa video</a>`:""}</div></div>
 <table><tr><td class="mut">CPM</td><td>${c.cpm?"$"+c.cpm.toFixed(2)+" ("+esc(c.note)+")":"–"}</td></tr><tr><td class="mut">Minimi</td><td>${c.min?num(c.min)+" katselua":"–"}</td></tr><tr><td class="mut">Enimmäis</td><td>$5 000 / video</td></tr><tr><td class="mut">Arvio</td><td><b>${money(c.earn)}</b> ${c.reason?`<span class="warn">${esc(c.reason)}</span>`:""}</td></tr></table>
@@ -334,7 +334,7 @@ function addV(o){
   const pl=P[o.platform]?o.platform:null,d=String(o.date||"").trim(),vw=parseInt(String(o.views??"").replace(/\D/g,""),10),views=isNaN(vw)?0:vw;
   if(!pl)return"Valitse alusta.";if(!o.url)return"Liitä videon linkki.";if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return"Anna julkaisupäivä.";if(d>iso(new Date(Date.now()+864e5)))return"Julkaisupäivä ei voi olla tulevaisuudessa.";
   if(o.xid&&S.videos.some(v=>v.xid===o.xid))return"Tämä video on jo listalla.";
-  S.videos.push({id:uid(),xid:o.xid||"",platform:pl,date:d,views,title:o.title||"",url:o.url||"",thumb:o.thumb||"",acct:o.acct||accts(pl)[0]||"",dur:o.dur??null,cat:"irl",cpm:null,off:false,logo:!!o.logo});return"";
+  S.videos.push({id:uid(),xid:o.xid||"",platform:pl,date:d,views,title:o.title||"",url:o.url||"",thumb:o.thumb||"",acct:o.acct||accts(pl)[0]||"",dur:o.dur??null,cat:"irl",cpm:null,off:false,logo:!!o.logo,ded:+o.ded||0});return"";
 }
 
 
@@ -361,7 +361,7 @@ const A={
   async addVideo(){const u=$("a_u");
     if(!u.value.trim()){$("err").textContent="Liitä videon linkki.";return}
     if(!u.dataset.xid)await fillFromLink(false);
-    const err=addV({platform:$("a_p").value,date:$("a_d").value,views:($("a_v").value||u.dataset.views),title:$("a_t").value.trim(),url:u.value.trim(),acct:$("a_a").value.trim(),xid:u.dataset.xid,thumb:u.dataset.thumb,dur:u.dataset.dur?+u.dataset.dur:null,logo:$("a_l").checked});
+    const err=addV({platform:$("a_p").value,date:$("a_d").value,views:($("a_v").value||u.dataset.views),title:$("a_t").value.trim(),url:u.value.trim(),acct:$("a_a").value.trim(),xid:u.dataset.xid,thumb:u.dataset.thumb,dur:u.dataset.dur?+u.dataset.dur:null,logo:["logo","both"].includes($("a_o").value),ded:["ded","both"].includes($("a_o").value)?Math.min(100,Math.max(0,+$("a_x").value||0)):0});
     if(err){$("err").textContent=err;return}
     ui.modal=null;ui.err="";save();render();toast(u.dataset.views?"Video lisätty.":"Video lisätty. Katselut päivittyvät, kun haku onnistuu (Päivitä tiedot).","ok")},
   sync(){syncAll();return"keep"},
