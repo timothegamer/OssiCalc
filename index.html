@@ -179,7 +179,7 @@ ${Object.keys(P).map(p=>{const x=S.videos.filter(v=>v.platform===p);return`<tr><
 }
 function fol(p){const ks=Object.keys(P).filter(x=>!p||x===p),a=[];ks.forEach(k=>accts(k).forEach(h=>{const f=S.followers[k+"|"+h];if(f!=null)a.push(f)}));return a.length?num(a.reduce((s,x)=>s+x,0)):"–"}
 const cur=v=>v.off?"off":v.cpm!=null?"cpm":v.cat==="ai"?"ai":"irl";
-const clsSel=v=>`<select data-c="cls" data-id="${v.id}" aria-label="Luokka">${[["irl","IRL"],["ai","AI-sisältö"],["off","Ei kampanjassa"],["cpm",v.cpm!=null?"Oma CPM $"+v.cpm.toFixed(2):"Oma CPM…"]].map(([k,l])=>`<option value="${k}" ${cur(v)===k?"selected":""}>${l}</option>`).join("")}</select><label class="lg"><input type="checkbox" data-c="logo" data-id="${v.id}" ${v.logo?"checked":""}> Logo pakotus</label>`;
+const clsSel=v=>`<select data-c="cls" data-id="${v.id}" aria-label="Luokka">${[["irl","IRL"],["ai","AI-sisältö"],["off","Ei kampanjassa"],["cpm",v.cpm!=null?"Oma CPM $"+v.cpm.toFixed(2):"Oma CPM…"]].map(([k,l])=>`<option value="${k}" ${cur(v)===k?"selected":""}>${l}</option>`).join("")}</select><div class="lg" style="display:flex;gap:6px;align-items:center;margin-top:6px"><select data-c="lg" data-id="${v.id}" aria-label="Logo pakotus / deduction">${[["none","Ei logoa / deductionia"],["logo","Logo pakotus"],["ded","Custom deduction"],["both","Logo + deduction"]].map(([k,l])=>`<option value="${k}" ${((v.logo?1:0)+(v.ded>0?2:0))===({none:0,logo:1,ded:2,both:3})[k]?"selected":""}>${l}</option>`).join("")}</select>${v.ded>0?`<input type="number" data-c="dedx" data-id="${v.id}" min="1" max="100" step="1" value="${v.ded}" aria-label="Deduction %" style="width:60px"><span class="mut sm">%</span>`:""}</div>`;
 const vfilter=()=>{const q=ui.q.toLowerCase();return vis().filter(v=>(!q||(v.title||"").toLowerCase().includes(q))&&(!ui.paid||calc(v).earn>0))};
 function vlist(){
   if(!S.videos.length)return`<div class="empty"><b>${ui.syncing?"Haetaan videoita…":"Ei vielä videoita"}</b>${ui.syncing?"Tämä voi kestää hetken.":"Hae YouTube-videot automaattisesti tai lisää TikTok- ja Instagram-videot linkillä."}<br><button class="b p" data-a="openAdd">Lisää video linkillä</button> <button class="b" data-a="sync">Päivitä tiedot</button></div>`;
@@ -392,7 +392,8 @@ document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)retu
   else if(c==="cls"&&v){const k=t.value;
     if(k==="cpm"){ui.did=v.id;ui.modal="detail";ui.err="";render();const el=$("d_c");if(el)el.focus();return}
     ui.undo=JSON.stringify(S.videos);if(k==="off")v.off=true;else{v.off=false;v.cat=k;v.cpm=null}toast("Luokka vaihdettu.","",["undo","Kumoa"])}
-  else if(c==="logo"&&v)v.logo=t.checked;
+  else if(c==="lg"&&v){const k=t.value;v.logo=k==="logo"||k==="both";if(k==="ded"||k==="both"){if(!(v.ded>0))v.ded=30}else v.ded=0}
+  else if(c==="dedx"&&v){const x=parseFloat(t.value);v.ded=isNaN(x)?0:Math.min(100,Math.max(0,x))}
   else if(c==="sort")ui.sort=t.value;else if(c==="theme")S.theme=t.value;
   else if(c==="rank"){(S.ranks[t.dataset.k]=S.ranks[t.dataset.k]||{r:0,from:""}).r=+t.value}
   else if(c==="rfrom"){(S.ranks[t.dataset.k]=S.ranks[t.dataset.k]||{r:0,from:""}).from=t.value}
