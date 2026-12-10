@@ -207,7 +207,7 @@ function payouts(){
 <p class="mut">Arvio perustuu videon julkaisupäivään. Payout maksetaan jakson päättymistä seuraavalla viikolla, ei tarkkana päivänä. Referralit ja creditit lasketaan niiden päivämäärän mukaan.</p>`;
 }
 function refs(){
-  const bv=S.videos.filter(v=>!v.off).sort((x,y)=>y.views-x.views)[0];
+  const bv=S.videos.filter(v=>!v.off&&v.date>="2026-09-16").sort((x,y)=>y.views-x.views)[0];
   return`<div class="card"><h2>Referralit</h2><p class="mut">Kun kutsumasi henkilö saa yhdellä videolla yli 100 000 katselua, te molemmat saatte $50.</p>
 <div class="row"><label>Kuka sinut kutsui (jos joku)<input id="r_by" value="${esc(S.ref.by)}" placeholder="nimi"></label><button class="b" data-a="refby">Tallenna</button>
 <span class="mut">${S.ref.by?(bv&&bv.views>100000?'<span class="ok">Paras videosi ylittää 100 000, +$50</span>':"Paras videosi ei vielä ylitä 100 000 katselua"):""}</span></div><hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
@@ -219,10 +219,10 @@ ${S.credits.length?`<div class="tw"><table>${S.credits.map((c,i)=>`<tr><td>${esc
 }
 function settings(){
   const rows=[];Object.keys(P).forEach(p=>accts(p).forEach(a=>{const r=S.ranks[p+"|"+a]||{r:0,from:""},k=esc(p+"|"+a);
-    rows.push(`<tr><td>${pi(p)}${P[p]}</td><td>${esc(a)}</td><td><select data-c="rank" data-k="${k}">${[0,1,2].map(i=>`<option value="${i}" ${r.r===i?"selected":""}>${["Ei rankia","Rank 1 (+$0,50)","Rank 2 (+$1,00)"][i]}</option>`)}</select></td><td><input type="date" data-c="rfrom" data-k="${k}" value="${r.from||""}"></td></tr>`)}));
+    rows.push(`<tr><td>${pi(p)}${P[p]}</td><td>${esc(a)}</td><td><select data-c="rank" data-k="${k}">${[0,1,2].map(i=>`<option value="${i}" ${r.r===i?"selected":""}>${["Ei rankia","Rank 1 (+$0,50)","Rank 2 (+$1,00)"][i]}</option>`).join("")}</select></td><td><input type="date" data-c="rfrom" data-k="${k}" value="${r.from||""}"></td></tr>`)}));
   return`<div class="card"><h2>Sometilit</h2>${Object.keys(P).map(p=>`<div style="margin-bottom:6px">${pi(p)}${P[p]}: <span class="mut">${esc(accts(p).join(", ")||"ei asetettu")}</span></div>`).join("")}<button class="b" data-a="openAcc" style="margin-top:8px">Muokkaa tilejä</button></div>
 <div class="card"><h2>Profiilikohtainen korotus</h2>${rows.length?`<div class="tw"><table><tr><th>Alusta</th><th>Tili</th><th>Rank</th><th>Alkaen (tyhjä = kaikki)</th></tr>${rows.join("")}</table></div>`:'<p class="mut">Lisää ensin sometilit.</p>'}<p class="mut">Korotus lisätään CPM:ään tilin videoille. Oma CPM ohittaa sen.</p></div>
-<div class="card"><h2>Ulkoasu</h2><div class="row"><select data-c="theme">${[["dark","Tumma"],["light","Vaalea"],["auto","Laitteen mukaan"]].map(([v,l])=>`<option value="${v}" ${S.theme===v?"selected":""}>${l}</option>`)}</select></div></div>
+<div class="card"><h2>Ulkoasu</h2><div class="row"><select data-c="theme">${[["dark","Tumma"],["light","Vaalea"],["auto","Laitteen mukaan"]].map(([v,l])=>`<option value="${v}" ${S.theme===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
 <div class="card"><h2>Varmuuskopio</h2><p class="mut">Tiedot tallentuvat tähän selaimeen. Lataa varmuuskopio tai tuo aiempi.</p><div class="row"><button class="b" data-a="export">Lataa varmuuskopio</button><label class="b" style="cursor:pointer">Tuo tiedosto<input type="file" accept=".json" data-c="file" hidden></label>
 <button class="b" data-a="reset" style="margin-left:auto;color:var(--bad)">${ui.armed?"Varmista: poista kaikki":"Tyhjennä kaikki tiedot"}</button></div></div>`;
 }
@@ -294,16 +294,22 @@ async function tikwmVideoBrowser(url){
     if(j&&j.code===0&&j.data&&j.data.play_count!=null)return{views:j.data.play_count,thumb:j.data.cover};await sleepMs(1300)}catch(e){await sleepMs(900)}}
   return null;
 }
+function renderKeep(){
+  const old=[...document.querySelectorAll("#app input[id],#app select[id]")].map(e=>[e.id,e.value,{...e.dataset}]),f=document.activeElement?.id;
+  render();
+  old.forEach(([id,v,ds])=>{const e=$(id);if(!e)return;e.value=v;Object.assign(e.dataset,ds);const w=id==="a_o"?"a_xw":id==="d_o"?"d_xw":null;if(w)$(w).style.display=v==="ded"||v==="both"?"":"none"});
+  if(f&&$(f))$(f).focus();
+}
 async function syncAll(quiet){
   if(ui.syncing)return;
   const yt=accts("youtube"),other=S.videos.filter(v=>v.platform!=="youtube"&&v.url);
   if(!Object.keys(P).some(p=>accts(p).length)){toast("Lisää ensin sometilit.","warn",["openAcc","Lisää"]);return}
   if(!yt.length&&!other.length&&!accts("tiktok").length){toast("Ei mitään päivitettävää. TikTok- ja Instagram-videot lisätään linkillä (Lisää video).","warn",["openAdd","Lisää video"]);return}
-  ui.syncing=true;render();let added=0;const errs=[];
+  ui.syncing=true;renderKeep();let added=0;const errs=[];
   let ping=null;try{ping=await api("/api/ping")}catch(e){}
-  if(!ping||!ping.ok){ui.syncing=false;render();toast("Palvelinosaa (/api) ei vastaa. Tarkista Vercelissä, että api-kansio on mukana julkaisussa (Deployment → Functions) ja julkaise uudelleen.","err");return}
-  if(!ping.youtubeKey&&yt.length){ui.syncing=false;render();toast("YOUTUBE_API_KEY puuttuu Vercelin asetuksista (Settings → Environment Variables). Lisää se ja julkaise uudelleen.","err");return}
-  for(const a of yt){try{added+=merge("youtube",a,await api("/api/youtube?handle="+encodeURIComponent(a)+(quiet?"":"&t="+Date.now())))}catch(e){errs.push(`YouTube @${a}: ${e.message}`)}}
+  if(!ping||!ping.ok){ui.syncing=false;renderKeep();toast("Palvelinosaa (/api) ei vastaa. Tarkista Vercelissä, että api-kansio on mukana julkaisussa (Deployment → Functions) ja julkaise uudelleen.","err");return}
+  if(!ping.youtubeKey&&yt.length){errs.push("YOUTUBE_API_KEY puuttuu Vercelin asetuksista (Settings → Environment Variables). Lisää se ja julkaise uudelleen.")}
+  for(const a of ping.youtubeKey?yt:[]){try{added+=merge("youtube",a,await api("/api/youtube?handle="+encodeURIComponent(a)+(quiet?"":"&t="+Date.now())))}catch(e){errs.push(`YouTube @${a}: ${e.message}`)}}
   const got=new Set();
   for(const a of accts("tiktok")){let d,e1="",e2="";
     try{d=await api("/api/tiktok?handle="+encodeURIComponent(a))}catch(e){e1=e.message}
@@ -313,7 +319,7 @@ async function syncAll(quiet){
   let ok=0,fail=0;const q=other.filter(v=>!got.has(v.xid)).slice(0,40),why=new Set();
   for(let i=0;i<q.length;i++){try{const d=await api("/api/meta?url="+encodeURIComponent(q[i].url));if(d.views==null&&q[i].platform==="tiktok"){const b=await tikwmVideoBrowser(q[i].url);if(b){d.views=b.views;if(b.thumb&&!d.thumb)d.thumb=b.thumb}}if(d.views!=null){q[i].views=d.views;ok++}else{fail++;if(d.note)why.add(d.note)}if(d.thumb&&!q[i].thumb)q[i].thumb=d.thumb}catch(e){fail++;why.add(e.message)}
     if(q[i].platform==="tiktok"&&i<q.length-1)await new Promise(r=>setTimeout(r,1100))}
-  S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});S.lastTs=Date.now();save();ui.syncing=false;render();
+  S.last=new Date().toLocaleString("fi-FI",{dateStyle:"short",timeStyle:"short"});S.lastTs=Date.now();save();ui.syncing=false;renderKeep();
   errs.forEach(e=>toast(e,"err"));
   if(!errs.length&&!quiet)toast(`Päivitetty${added?`, ${added} uutta videota`:""}${q.length?` · TikTok/Instagram: ${ok}/${q.length} päivittyi`:""}.`,"ok");
   if(fail&&q.length)toast(`${fail} TikTok/Instagram-videon katseluja ei saatu haettua. ${[...why][0]||"Päivitä ne käsin taulukosta."}`,"warn");
@@ -333,6 +339,7 @@ function inferPlat(u){return/youtu/.test(u)?"youtube":/tiktok/.test(u)?"tiktok":
 function addV(o){
   const pl=P[o.platform]?o.platform:null,d=String(o.date||"").trim(),vw=parseInt(String(o.views??"").replace(/\D/g,""),10),views=isNaN(vw)?0:vw;
   if(!pl)return"Valitse alusta.";if(!o.url)return"Liitä videon linkki.";if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return"Anna julkaisupäivä.";if(d>iso(new Date(Date.now()+864e5)))return"Julkaisupäivä ei voi olla tulevaisuudessa.";
+  if(!o.xid){const id=(({youtube:/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/,tiktok:/(?:video|photo)\/(\d{15,})/,instagram:/\/(?:reels?|p|tv)\/([\w-]+)/})[pl].exec(o.url)||[])[1];if(id)o.xid=pl+"|"+id}
   if(o.xid&&S.videos.some(v=>v.xid===o.xid))return"Tämä video on jo listalla.";
   S.videos.push({id:uid(),xid:o.xid||"",platform:pl,date:d,views,title:o.title||"",url:o.url||"",thumb:o.thumb||"",acct:o.acct||accts(pl)[0]||"",dur:o.dur??null,cat:"irl",cpm:null,off:false,logo:!!o.logo,ded:+o.ded||0});return"";
 }
@@ -354,7 +361,7 @@ const A={
     if(c!==""&&(isNaN(+c)||+c<0)){$("err").textContent="Anna oma CPM numerona, esim. 3.50.";return"keep"}
     const o=$("d_o").value,hasL=o==="logo"||o==="both",hasD=o==="ded"||o==="both",x=$("d_x").value.trim();if(hasD&&(x===""||isNaN(+x)||+x<0||+x>100)){$("err").textContent="Vähennyksen pitää olla 0–100 %.";return"keep"}
     v.title=$("d_t").value.trim();v.views=Math.max(0,parseInt($("d_v").value,10)||0);v.date=d;v.logo=hasL;v.ded=hasD?+x:0;v.cpm=c===""?null:+c;
-    if(k==="off"&&v.cpm==null)v.off=true;else{v.off=false;v.cat=k==="ai"?"ai":"irl"}
+    v.off=k==="off";if(!v.off)v.cat=k==="ai"?"ai":"irl";
     ui.modal=null;toast("Tallennettu.","ok")},
   undo(){if(ui.undo){S.videos=JSON.parse(ui.undo);ui.undo=null;toast("Palautettu.","ok")}},
   async fetchLink(){const ok=await fillFromLink(true);return"keep"},
@@ -367,26 +374,26 @@ const A={
   sync(){syncAll();return"keep"},
   bulk(e){const k=e.dataset.v,ids=ui.sel;if(k==="clear"){ui.sel=new Set();return}
     ui.undo=JSON.stringify(S.videos);
-    if(k==="cpm"){const c=parseFloat($("bc").value);if(isNaN(c)||c<0){toast("Anna CPM numerona, esim. 3.50.","warn");return}S.videos.forEach(v=>{if(ids.has(v.id)){v.cpm=c;v.off=false}});toast("Oma CPM asetettu.","ok",["undo","Kumoa"]);return}
+    if(k==="cpm"){const c=parseFloat($("bc").value);if(isNaN(c)||c<0){toast("Anna CPM numerona, esim. 3.50.","warn");return "keep"}S.videos.forEach(v=>{if(ids.has(v.id)){v.cpm=c;v.off=false}});toast("Oma CPM asetettu.","ok",["undo","Kumoa"]);return}
     if(k==="lded"){const o=$("bo").value,x=parseFloat($("bx").value),needD=o==="ded"||o==="both";
-      if(!o){toast("Valitse ensin logo pakotus tai deduction.","warn");return}
-      if(needD&&(isNaN(x)||x<0||x>100)){toast("Deduction pitää olla 0–100 %.","warn");return}
+      if(!o){toast("Valitse ensin logo pakotus tai deduction.","warn");return "keep"}
+      if(needD&&(isNaN(x)||x<0||x>100)){toast("Deduction pitää olla 0–100 %.","warn");return "keep"}
       S.videos.forEach(v=>{if(!ids.has(v.id))return;if(o==="logo"||o==="both")v.logo=true;if(o==="nologo")v.logo=false;if(needD)v.ded=x;if(o==="noded")v.ded=0});
       toast({logo:"Logo pakotus asetettu.",nologo:"Logo pakotus poistettu.",ded:"Deduction "+x+" % asetettu.",noded:"Deduction poistettu.",both:"Logo pakotus ja deduction "+x+" % asetettu."}[o],"ok",["undo","Kumoa"]);return}
     if(k==="logo"||k==="nologo"){S.videos.forEach(v=>{if(ids.has(v.id))v.logo=k==="logo"});toast(k==="logo"?"Logo pakotus asetettu (+$0,50 CPM).":"Logo pakotus poistettu.","ok",["undo","Kumoa"]);return}
     S.videos.forEach(v=>{if(!ids.has(v.id))return;if(k==="off")v.off=true;else{v.cat=k==="ai"?"ai":"irl";v.cpm=null;v.off=false;if(k==="reset"){v.logo=false;v.ded=0}}});toast({irl:"Merkitty IRL-sisällöksi.",ai:"Merkitty AI-sisällöksi.",off:"Merkitty: ei kampanjassa.",reset:"Merkinnät palautettu."}[k],"ok",["undo","Kumoa"])},
   refby(){S.ref.by=$("r_by").value.trim();toast("Tallennettu.","ok")},
-  addref(){const n=$("r_n").value.trim();if(!n){toast("Anna kutsutun nimi.","warn");return}S.ref.list.push({name:n,top:+$("r_v").value||0,date:$("r_d").value||today()})},delref(e){S.ref.list.splice(+e.dataset.i,1)},
-  addcr(){const l=$("c_l").value.trim();if(!l){toast("Anna video tai linkki.","warn");return}S.credits.push({label:l,views:+$("c_v").value||0,date:$("c_d").value||today()})},delcr(e){S.credits.splice(+e.dataset.i,1)},
+  addref(){const n=$("r_n").value.trim();if(!n){toast("Anna kutsutun nimi.","warn");return "keep"}S.ref.list.push({name:n,top:+$("r_v").value||0,date:$("r_d").value||today()})},delref(e){S.ref.list.splice(+e.dataset.i,1)},
+  addcr(){const l=$("c_l").value.trim();if(!l){toast("Anna video tai linkki.","warn");return "keep"}S.credits.push({label:l,views:+$("c_v").value||0,date:$("c_d").value||today()})},delcr(e){S.credits.splice(+e.dataset.i,1)},
   export(){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ossicalc-"+today()+".json";a.click();return"keep"},
   reset(){if(!ui.armed){ui.armed=true;return}S=init();ui={...ui,view:"overview",sel:new Set(),armed:false};localStorage.removeItem(K);toast("Tiedot tyhjennetty.","ok")}
 };
 document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("ov")){A.closeModal();render();return}
   const t=e.target.closest("[data-a]");if(!t||!A[t.dataset.a])return;if(t.tagName==="A")e.preventDefault();
   const r=A[t.dataset.a](t);if(r&&r.then){r.then(()=>{});return}if(r==="keep")return;save();render()});
-document.addEventListener("input",e=>{if(e.target.id==="q"){ui.q=e.target.value;$("vlist").innerHTML=vlist()}});
+document.addEventListener("input",e=>{if(e.target.id==="a_u")["xid","thumb","dur","views"].forEach(k=>delete e.target.dataset[k]);if(e.target.id==="q"){ui.q=e.target.value;$("vlist").innerHTML=vlist()}});
 document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)return;const v=S.videos.find(x=>x.id===t.dataset.id);
-  if(c==="file"){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d||!Array.isArray(d.videos))throw 0;S=Object.assign(init(),d);S.setup=true;save();render();toast("Varmuuskopio palautettu.","ok")}catch(er){toast("Tiedosto ei ole OssiCalc-varmuuskopio.","err")}});return}
+  if(c==="file"){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d||!Array.isArray(d.videos))throw 0;d.videos=d.videos.filter(v=>v&&P[v.platform]&&/^[a-z0-9]+$/i.test(v.id)&&/^\d{4}-\d{2}-\d{2}$/.test(v.date));S=Object.assign(init(),d);S.setup=true;save();render();toast("Varmuuskopio palautettu.","ok")}catch(er){toast("Tiedosto ei ole OssiCalc-varmuuskopio.","err")}});return}
   if(c==="sel"){t.checked?ui.sel.add(t.dataset.id):ui.sel.delete(t.dataset.id);$("bulk").innerHTML=bulkBar();return}
   if(c==="all"){vfilter().forEach(x=>t.checked?ui.sel.add(x.id):ui.sel.delete(x.id))}
   else if(c==="cls"&&v){const k=t.value;
