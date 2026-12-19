@@ -208,11 +208,7 @@ function payouts(){
 }
 function refs(){
   const bv=S.videos.filter(v=>!v.off).sort((x,y)=>y.views-x.views)[0];
-  return`<div class="card"><h2>Discord-seuranta</h2><p class="mut">Merkitse henkilö Discord-nimellä (esim. hannu hanhi). Tuo submission- ja credit-kanavien export (JSON tai liitetty teksti), niin sometilit, lähetetyt videot ja creditit lisätään automaattisesti. Jos discord_sync.py on käynnissä tietokoneellasi, uudet viestit tuodaan automaattisesti 5 minuutin välein. Tuonnin voi ajaa myös käsin: jo lisätyt ohitetaan.${S.dcLast?" Viimeksi tuotu "+esc(new Date(S.dcLast).toLocaleString("fi-FI"))+".":""}</p>
-<div class="row"><label>Discord-nimi<input id="dc_n" value="${esc(S.discord||"")}" placeholder="hannu hanhi"></label><button class="b" data-a="dcsave">Tallenna</button></div>
-<div class="row"><label>Export-tiedostot (.json / .txt)<input type="file" id="dc_f" accept=".json,.txt" multiple></label><button class="b p" data-a="dcimport">Tuo ja lisää</button><button class="b" data-a="dcauto">Hae synkistä nyt</button><button class="b" data-a="dccred">Päivitä credit-katselut</button></div>
-<label style="display:block;margin-top:8px">Tai liitä viestit tähän<textarea id="dc_t" rows="4" style="width:100%"></textarea></label><div class="mut sm" id="dc_m"></div></div>
-<div class="card"><h2>Referralit</h2><p class="mut">Kun kutsumasi henkilö saa yhdellä videolla yli 100 000 katselua, te molemmat saatte $50.</p>
+  return`<div class="card"><h2>Referralit</h2><p class="mut">Kun kutsumasi henkilö saa yhdellä videolla yli 100 000 katselua, te molemmat saatte $50.</p>
 <div class="row"><label>Kuka sinut kutsui (jos joku)<input id="r_by" value="${esc(S.ref.by)}" placeholder="nimi"></label><button class="b" data-a="refby">Tallenna</button>
 <span class="mut">${S.ref.by?(bv&&bv.views>100000?'<span class="ok">Paras videosi ylittää 100 000, +$50</span>':"Paras videosi ei vielä ylitä 100 000 katselua"):""}</span></div><hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
 <div class="row"><label>Kutsuttu<input id="r_n" placeholder="nimi"></label><label>Hänen parhaan videonsa katselut<input id="r_v" type="number" min="0"></label><label>Päivä<input id="r_d" type="date" value="${today()}"></label><button class="b p" data-a="addref">Lisää</button></div>
@@ -224,7 +220,7 @@ ${S.credits.length?`<div class="tw"><table>${S.credits.map((c,i)=>`<tr><td>${esc
 function settings(){
   const rows=[];Object.keys(P).forEach(p=>accts(p).forEach(a=>{const r=S.ranks[p+"|"+a]||{r:0,from:""},k=esc(p+"|"+a);
     rows.push(`<tr><td>${pi(p)}${P[p]}</td><td>${esc(a)}</td><td><select data-c="rank" data-k="${k}">${[0,1,2].map(i=>`<option value="${i}" ${r.r===i?"selected":""}>${["Ei rankia","Rank 1 (+$0,50)","Rank 2 (+$1,00)"][i]}</option>`)}</select></td><td><input type="date" data-c="rfrom" data-k="${k}" value="${r.from||""}"></td></tr>`)}));
-  return`<div class="card"><h2>Sometilit</h2>${Object.keys(P).map(p=>`<div style="margin-bottom:6px">${pi(p)}${P[p]}: <span class="mut">${esc(accts(p).join(", ")||"ei asetettu")}</span></div>`).join("")}<button class="b" data-a="openAcc" style="margin-top:8px">Muokkaa tilejä</button></div>
+  return`<div class="card"><h2>Sometilit</h2>${Object.keys(P).map(p=>`<div style="margin-bottom:6px">${pi(p)}${P[p]}: <span class="mut">${esc(accts(p).join(", ")||"ei asetettu")}</span></div>`).join("")}${dcStatus()}<button class="b" data-a="openAcc" style="margin-top:8px">Muokkaa tilejä</button></div>
 <div class="card"><h2>Profiilikohtainen korotus</h2>${rows.length?`<div class="tw"><table><tr><th>Alusta</th><th>Tili</th><th>Rank</th><th>Alkaen (tyhjä = kaikki)</th></tr>${rows.join("")}</table></div>`:'<p class="mut">Lisää ensin sometilit.</p>'}<p class="mut">Korotus lisätään CPM:ään tilin videoille. Oma CPM ohittaa sen.</p></div>
 <div class="card"><h2>Ulkoasu</h2><div class="row"><select data-c="theme">${[["dark","Tumma"],["light","Vaalea"],["auto","Laitteen mukaan"]].map(([v,l])=>`<option value="${v}" ${S.theme===v?"selected":""}>${l}</option>`)}</select></div></div>
 <div class="card"><h2>Varmuuskopio</h2><p class="mut">Tiedot tallentuvat tähän selaimeen. Lataa varmuuskopio tai tuo aiempi.</p><div class="row"><button class="b" data-a="export">Lataa varmuuskopio</button><label class="b" style="cursor:pointer">Tuo tiedosto<input type="file" accept=".json" data-c="file" hidden></label>
@@ -232,6 +228,7 @@ function settings(){
 }
 function modal(){
   if(ui.modal==="acc")return`<div class="ov"><div class="md"><h2>Sometilit</h2><p class="mut">Kirjoita käyttäjänimet (useampi pilkulla erotettuna, esim. <i>jofa1,jofa2</i>). YouTube-videot haetaan automaattisesti. TikTok- ja Instagram-videot lisätään linkillä.</p>
+<div class="row"><label style="width:100%"><span>Discord-nimi</span><input id="h_dc" value="${esc(S.discord||"")}" placeholder="esim. Timo Hämäläinen" style="width:100%"></label></div><p class="mut sm" style="margin:0 0 10px">Kun Discord-nimi on annettu ja discord_sync.py on käynnissä, kaikki tilit joilla nimi on submittannut lisätään tähän automaattisesti ja sen tuotot lasketaan. Alla olevat kentät ovat vain lisätilejä varten.</p>
 ${Object.keys(P).map(p=>`<div class="row"><label style="width:100%"><span>${pi(p)}${P[p]}</span><input id="h_${p}" value="${esc(S.handles[p])}" placeholder="käyttäjänimi" style="width:100%"></label></div>`).join("")}
 <div class="err" id="err">${esc(ui.err)}</div><div class="acts"><button class="b" data-a="closeModal">${S.setup?"Peruuta":"Ohita nyt"}</button><button class="b p" data-a="saveAcc">Tallenna</button></div></div></div>`;
   if(ui.modal==="add"){const opts=Object.keys(P).map(p=>`<option value="${p}">${P[p]}</option>`).join("");
@@ -366,8 +363,7 @@ const dcMsg=t=>{const m=$("dc_m");if(m)m.textContent=t};
 async function dcImport(extra,quiet){
   const nm=dcNorm(S.discord);if(!nm){if(!quiet)toast("Tallenna ensin Discord-nimi.","warn");return}
   if(ui.dcBusy)return;
-  const raws=extra?[...extra]:[];if(!extra){for(const f of Array.from(($("dc_f")||{}).files||[]))raws.push(await f.text());const tx=$("dc_t")?$("dc_t").value.trim():"";if(tx)raws.push(tx)}
-  if(!raws.length){if(!quiet)toast("Valitse export-tiedosto tai liitä viestit.","warn");return}
+  const raws=[...(extra||[])];if(!raws.length)return
   ui.dcBusy=true;S.dc=S.dc||{subs:{},notes:{}};
   try{
     const all=raws.map(r=>dcParse(dcBlocks(r)));
@@ -379,10 +375,10 @@ async function dcImport(extra,quiet){
     for(const s of mine){
       const pl=inferPlat(s.url)||(/tiktok/i.test(s.plat)?"tiktok":/youtube|shorts/i.test(s.plat)?"youtube":/insta|reel/i.test(s.plat)?"instagram":null);
       if(pl){const c=accts(pl),add=s.handles.filter(h=>!c.some(x=>x.toLowerCase()===h.toLowerCase()));if(add.length){S.handles[pl]=[...c,...add].join(", ");hn+=add.length}}
-      if(!s.url||!pl)continue;const x0=dcXid(s.url);if(x0&&S.videos.some(v=>v.xid===x0))continue;
+      if(!s.url||!pl||S.videos.some(v=>v.dc===s.id))continue;const x0=dcXid(s.url),ex0=x0&&S.videos.find(v=>v.xid===x0);if(ex0){ex0.dc=s.id;continue}
       dcMsg("Haetaan videoita "+(++i)+" / "+mine.length+"…");
       const d=await dcMeta(s.url);await dcSleep(1100);
-      const xid=d&&d.id?d.platform+"|"+d.id:x0;if(xid&&S.videos.some(v=>v.xid===xid))continue;
+      const xid=d&&d.id?d.platform+"|"+d.id:x0;const ex1=xid&&S.videos.find(v=>v.xid===xid);if(ex1){ex1.dc=s.id;continue}
       let date=(d&&d.date)||s.date||wkDate(s.week)||today();if(date>today())date=today();
       const acct=(d&&d.author)||s.handles.find(h=>s.url.toLowerCase().includes("@"+h.toLowerCase()))||s.handles[0]||accts(pl)[0]||"";
       const err=addV({platform:d?d.platform:pl,date,views:d&&d.views!=null?d.views:0,title:d?d.title:"",url:(d&&d.url)||s.url,acct,xid,thumb:d?d.thumb:"",dur:d&&d.duration!=null?d.duration:null,logo:false});
@@ -402,13 +398,18 @@ const DC_SYNC="http://127.0.0.1:8765/discord.json";
 async function dcAuto(manual){
   if(manual!==true)manual=false;
   if(!dcNorm(S.discord)){if(manual)toast("Tallenna ensin Discord-nimi.","warn");return}
-  let t;try{const r=await fetch(DC_SYNC,{cache:"no-store"});if(!r.ok)throw 0;t=await r.text()}catch(e){if(manual)toast("Sync-skriptiin ei saatu yhteyttä. Käynnistä discord_sync.py ja salli selaimen paikallisverkkoyhteys.","warn");return}
-  await dcImport([t],!manual)}
+  let t;try{const r=await fetch(DC_SYNC,{cache:"no-store"});if(!r.ok)throw 0;t=await r.text()}catch(e){S.dcOk=false;if(manual){toast("Sync-skriptiin ei saatu yhteyttä. Käynnistä discord_sync.py ja salli selaimen paikallisverkkoyhteys.","warn");render()}return}
+  S.dcOk=true;await dcImport([t],!manual);
+  if(!S.dcCV||Date.now()-S.dcCV>36e5){S.dcCV=Date.now();await dcCredViews(true)}
+  if(manual){save();render()}}
 setTimeout(dcAuto,4000);setInterval(dcAuto,300000);
-async function dcCredViews(){
+async function dcCredViews(quiet){
   if(ui.dcBusy)return;ui.dcBusy=true;let n=0;const L=S.credits.filter(c=>c.url);
   for(const c of L){dcMsg("Päivitetään "+(n+1)+" / "+L.length+"…");const d=await dcMeta(c.url);await dcSleep(1100);if(d&&d.views!=null){c.views=d.views;n++}}
-  ui.dcBusy=false;save();render();toast(L.length?`Credit-katselut päivitetty (${n}/${L.length}).`:"Ei creditejä, joilla on linkki.",n?"ok":"warn")}
+  ui.dcBusy=false;save();if(quiet){if(n)render();return}render();toast(L.length?`Credit-katselut päivitetty (${n}/${L.length}).`:"Ei creditejä, joilla on linkki.",n?"ok":"warn")}
+function dcStatus(){if(!S.discord)return"";
+  const vs=S.videos.filter(v=>v.dc),ve=vs.reduce((a,v)=>a+(calc(v).earn||0),0),ce=S.credits.filter(c=>c.sid).reduce((a,c)=>a+Math.floor(c.views/5e4)*25,0);
+  return`<div style="margin:10px 0"><b>Discord: ${esc(S.discord)}</b> <span class="mut">${S.dcOk===true?"· synkki yhteydessä":S.dcOk===false?"· ei yhteyttä discord_sync.py:hyn":""}</span><div>${vs.length} submitattua videota: <span class="ok">${money(ve)}</span> · credit-boostit: <span class="ok">${money(ce)}</span> · yhteensä <b>${money(ve+ce)}</b></div></div><button class="b" data-a="dcauto" style="margin-right:6px">Synkkaa nyt</button>`}
 function inferPlat(u){return/youtu/.test(u)?"youtube":/tiktok/.test(u)?"tiktok":/instagram/.test(u)?"instagram":null}
 function addV(o){
   const pl=P[o.platform]?o.platform:null,d=String(o.date||"").trim(),vw=parseInt(String(o.views??"").replace(/\D/g,""),10),views=isNaN(vw)?0:vw;
@@ -427,7 +428,7 @@ const A={
       v.forEach(h=>{if(!/^[A-Za-z0-9._-]{1,60}$/.test(h))bad.push(h)})});
     if(bad.length){$("err").textContent="Virheellinen käyttäjänimi: "+bad.join(", ")+". Käytä vain kirjaimia, numeroita, pistettä, alaviivaa ja viivaa.";return"keep"}
     Object.keys(P).forEach(p=>{S.handles[p]=$("h_"+p).value.split(",").map(x=>x.trim().replace(/^@/,"").replace(/^https?:\/\/[^@]*\/@?/,"")).filter(Boolean).join(",")});
-    S.setup=true;ui.modal=null;ui.err="";save();toast("Tilit tallennettu.","ok");if(accts("youtube").length)setTimeout(syncAll,50)},
+    S.discord=($("h_dc").value||"").trim().replace(/^@/,"");S.setup=true;ui.modal=null;ui.err="";save();toast("Tilit tallennettu.","ok");if(S.discord)setTimeout(()=>dcAuto(true),80);if(accts("youtube").length)setTimeout(syncAll,50)},
   detail(e){ui.did=e.dataset.id;ui.modal="detail";ui.err=""},
   saveDetail(){const v=S.videos.find(x=>x.id===ui.did),d=$("d_d").value,k=$("d_k").value,c=$("d_c").value.trim();
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$("err").textContent="Anna julkaisupäivä.";return"keep"}
@@ -457,7 +458,7 @@ const A={
     S.videos.forEach(v=>{if(!ids.has(v.id))return;if(k==="off")v.off=true;else{v.cat=k==="ai"?"ai":"irl";v.cpm=null;v.off=false;if(k==="reset"){v.logo=false;v.ded=0}}});toast({irl:"Merkitty IRL-sisällöksi.",ai:"Merkitty AI-sisällöksi.",off:"Merkitty: ei kampanjassa.",reset:"Merkinnät palautettu."}[k],"ok",["undo","Kumoa"])},
   refby(){S.ref.by=$("r_by").value.trim();toast("Tallennettu.","ok")},
   addref(){const n=$("r_n").value.trim();if(!n){toast("Anna kutsutun nimi.","warn");return}S.ref.list.push({name:n,top:+$("r_v").value||0,date:$("r_d").value||today()})},delref(e){S.ref.list.splice(+e.dataset.i,1)},
-  dcsave(){S.discord=$("dc_n").value.trim();toast("Discord-nimi tallennettu.","ok")},dcimport(){return dcImport()},dccred(){return dcCredViews()},dcauto(){return dcAuto(true)},
+  dcauto(){return dcAuto(true)},
   addcr(){const l=$("c_l").value.trim();if(!l){toast("Anna video tai linkki.","warn");return}S.credits.push({label:l,views:+$("c_v").value||0,date:$("c_d").value||today()})},delcr(e){S.credits.splice(+e.dataset.i,1)},
   export(){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ossicalc-"+today()+".json";a.click();return"keep"},
   reset(){if(!ui.armed){ui.armed=true;return}S=init();ui={...ui,view:"overview",sel:new Set(),armed:false};localStorage.removeItem(K);toast("Tiedot tyhjennetty.","ok")}
