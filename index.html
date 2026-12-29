@@ -251,7 +251,7 @@ function render(){
   $("app").innerHTML=`${ui.syncing?'<div id="pb"></div>':""}<div class="shell"><aside><div class="brand"><img src="${ICON}" alt="OssiCalc" width="30" height="30"></div><div class="ch"><div class="av ${S.channel?.thumb?"":"l"}" ${S.channel?.thumb?`style="background-image:url('${esc(S.channel.thumb)}')"`:""}>${S.channel?.thumb?"":esc((first||"O")[0].toUpperCase())}</div><b>${first?"@"+esc(first):"Oma profiili"}</b><small>${S.videos.length} videota</small></div>
 ${N.map(([k,l,i])=>`<button class="n ${ui.view===k?"on":""}" data-a="nav" data-v="${k}">${ic(i)}<span>${l}</span></button>`).join("")}</aside>
 <div><div class="top"><h1>${cur[1]}</h1><span class="mut hm" id="st">${ui.syncing?'Päivitetään…':S.lastTs?"Päivitetty "+rel(S.lastTs):S.last?"Päivitetty "+esc(S.last):""}</span><a class="b p" href="https://ossiclippers.com/clippausohjeet" target="_blank" rel="noopener">Tienaa clippaamalla</a><button class="b" data-a="sync" ${ui.syncing?"disabled":""}>${ui.syncing?"Päivitetään…":"Päivitä tiedot"}</button></div>
-<div class="page">${{overview,videos,payouts,refs,settings}[ui.view]()}</div><footer><span>© 2026 OssiCalc</span><span>Tehnyt Discord @timothegammer21</span></footer></div></div>`+modal();
+<div class="page">${{overview,videos,payouts,refs,settings}[ui.view]()}</div><footer><span>© 2026 OssiCalc</span><span></span></footer></div></div>`+modal();
   if(ui.modal&&ui.modal!=="detail"){const i=document.querySelector(".md input:not([type=checkbox])");if(i&&!document.activeElement.closest(".md"))i.focus()}
   scrollTo(0,y);
 }
